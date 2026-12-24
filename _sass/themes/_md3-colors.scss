@@ -55,6 +55,13 @@ $md3-dark-outline-variant: #49454f;
 // Light color scheme — also the default (`:root`), so the bare selector must
 // come first; the dark overrides below it win when they match.
 :root {
+  color-scheme: light;
+
+  --md3-surface-container-low: #f8f2f6;
+  --md3-surface-container: #f3ebf1;
+  --md3-surface-container-high: #eadfe8;
+  --md3-accent-text: #85365e;
+  --md3-hero-surface: #f1dce9;
   --md3-primary: #{$md3-light-primary};
   --md3-on-primary: #{$md3-light-on-primary};
   --md3-primary-container: #{$md3-light-primary-container};
@@ -80,6 +87,13 @@ $md3-dark-outline-variant: #49454f;
 // Dark color scheme (system preference)
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode='light']) {
+    color-scheme: dark;
+
+    --md3-surface-container-low: #231f24;
+    --md3-surface-container: #2a252c;
+    --md3-surface-container-high: #342e36;
+    --md3-accent-text: #edacd0;
+    --md3-hero-surface: #572c46;
     --md3-primary: #{$md3-dark-primary};
     --md3-on-primary: #{$md3-dark-on-primary};
     --md3-primary-container: #{$md3-dark-primary-container};
@@ -105,6 +119,13 @@ $md3-dark-outline-variant: #49454f;
 
 // Dark theme explicit (user chose dark, or theme_mode: dark)
 :root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --md3-surface-container-low: #231f24;
+  --md3-surface-container: #2a252c;
+  --md3-surface-container-high: #342e36;
+  --md3-accent-text: #edacd0;
+  --md3-hero-surface: #572c46;
   --md3-primary: #{$md3-dark-primary};
   --md3-on-primary: #{$md3-dark-on-primary};
   --md3-primary-container: #{$md3-dark-primary-container};

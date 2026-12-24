@@ -1,0 +1,6 @@
+{% assign locale = site.data.locales[include.lang] %}
+<a class="journal-archive" href="{{ "/archives/" | relative_url }}">
+  <span class="journal-archive-icon"><i class="fas fa-archive" aria-hidden="true"></i></span>
+  <span>{{ locale.ui.archive_link | default: "Browse archives" }}</span>
+  <i class="fas fa-chevron-right" aria-hidden="true"></i>
+</a>

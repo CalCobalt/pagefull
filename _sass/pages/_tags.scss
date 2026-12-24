@@ -1,23 +1,43 @@
-@use '../abstracts/breakpoints' as bp;
-
-.tag {
-  border-radius: 0.7em;
-  padding: 6px 8px 7px;
-  margin-right: 0.8rem;
-  line-height: 3rem;
-  letter-spacing: 0;
-  border: 1px solid var(--tag-border) !important;
-  box-shadow: 0 0 3px 0 var(--tag-shadow);
-
-  span {
-    margin-left: 0.6em;
-    font-size: 0.7em;
-    font-family: Oswald, sans-serif;
-  }
-}
+@use '../abstracts/md3-tokens' as *;
 
 #tags {
-  @include bp.lt(bp.get(lg)) {
-    justify-content: center !important;
+  --text-muted-color: var(--md3-on-surface-variant);
+
+  gap: $md3-spacing-sm;
+
+  > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: $md3-spacing-sm;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: $md3-spacing-xs $md3-spacing-md;
+    border: 1px solid var(--md3-outline-variant);
+    border-radius: $md3-radius-full;
+    background: var(--md3-surface-container-low);
+    color: var(--md3-on-surface);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+
+    span {
+      padding: 0 $md3-spacing-xs;
+      border-radius: $md3-radius-full;
+      background: var(--md3-surface-container-high);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-bottom: 1px solid var(--md3-outline-variant);
+      background: var(--md3-surface-container-high);
+      color: var(--md3-accent-text) !important;
+    }
   }
 }

@@ -1,36 +1,25 @@
 @use '../abstracts/breakpoints' as bp;
-@use '../abstracts/variables' as v;
-@use '../abstracts/mixins' as mx;
-@use '../abstracts/placeholders';
 
-footer {
-  background-color: var(--main-bg);
-  height: v.$footer-height;
-  border-top: 1px solid var(--main-border-color);
-
-  @extend %text-xs;
-
-  @include bp.lt(bp.get(lg)) {
-    @include mx.slide;
-
-    height: v.$footer-height-large;
-    padding: 1.5rem 0;
-  }
+footer[aria-label="Site Info"] {
+  gap: 4px 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--md3-outline-variant);
+  color: var(--md3-on-surface-variant) !important;
+  background: var(--md3-surface);
+  font-size: 0.75rem;
 
   a {
-    @extend %text-highlight;
-
-    &:hover {
-      @extend %link-hover;
-    }
-  }
-
-  em {
-    @extend %text-highlight;
+    color: var(--md3-accent-text);
+    text-decoration-color: var(--md3-outline);
+    text-underline-offset: 0.15em;
   }
 
   p {
+    margin: 0;
     text-align: center;
-    margin-bottom: 0;
+
+    @include bp.lg {
+      text-align: start;
+    }
   }
 }

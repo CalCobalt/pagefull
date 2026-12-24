@@ -1,56 +1,55 @@
 <!-- The Side Bar -->
 
-<aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end">
-  <header class="profile-wrapper">
-    <a href="{{ '/' | relative_url }}" id="avatar" class="rounded-circle">
-      {%- if site.avatar != empty and site.avatar -%}
-        {%- capture avatar_url -%}
-          {% include media-url.html src=site.avatar %}
-        {%- endcapture -%}
-        <img src="{{- avatar_url -}}" width="112" height="112" alt="avatar" onerror="this.style.display='none'">
-      {%- endif -%}
-    </a>
-
-    <a class="site-title d-block" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-    <p class="site-subtitle fst-italic mb-0">{{ site.tagline }}</p>
-  </header>
-  <!-- .profile-wrapper -->
-
-  <nav class="flex-column flex-grow-1 w-100 ps-0">
-    <ul class="nav">
-      <!-- home -->
-      <li class="nav-item{% if page.layout == 'home' %}{{ " active" }}{% endif %}">
-        <a href="{{ '/' | relative_url }}" class="nav-link">
-          <i class="fa-fw fas fa-home"></i>
-          <span>{{ site.data.locales[include.lang].tabs.home | upcase }}</span>
+{% assign locale = site.data.locales[include.lang] %}
+<aside id="sidebar" aria-labelledby="sidebar-heading">
+  <div class="sidebar-nav-region">
+    <div class="sidebar-nav-content">
+      <header class="profile-wrapper">
+        <a href="{{ '/' | relative_url }}" id="sidebar-heading" class="profile-link">
+          {%- if site.avatar != empty and site.avatar -%}
+            {%- capture avatar_url -%}
+              {% include media-url.html src=site.avatar %}
+            {%- endcapture -%}
+            <img src="{{ avatar_url | escape }}" width="40" height="40" alt="">
+          {%- endif -%}
+          <span class="profile-text">
+            <span class="site-title">{{ site.title | escape }}</span>
+            <span class="site-subtitle">{{ site.tagline | escape }}</span>
+          </span>
         </a>
-      </li>
-      <!-- the real tabs -->
-      {% for tab in site.tabs %}
-        <li class="nav-item{% if tab.url == page.url %}{{ " active" }}{% endif %}">
-          <a href="{{ tab.url | relative_url }}" class="nav-link">
-            <i class="fa-fw {{ tab.icon }}"></i>
-            {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
+        <button type="button" id="sidebar-close" class="site-icon-button" aria-label="{{ locale.ui.close_menu | default: 'Close menu' }}">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </header>
+      <!-- .profile-wrapper -->
 
-            <span>{{ site.data.locales[include.lang].tabs.[tab_name] | default: tab.title | upcase }}</span>
-          </a>
-        </li>
-        <!-- .nav-item -->
-      {% endfor %}
-    </ul>
-  </nav>
+      <nav aria-label="{{ locale.ui.navigation | default: 'Site navigation' }}">
+        <ul class="nav">
+          <!-- home -->
+          <li class="nav-item{% if page.layout == 'home' %}{{ " active" }}{% endif %}">
+            <a href="{{ '/' | relative_url }}" class="nav-link"{% if page.layout == 'home' %} aria-current="page"{% endif %}>
+              <i class="fa-fw fas fa-home" aria-hidden="true"></i>
+              <span>{{ locale.tabs.home }}</span>
+            </a>
+          </li>
+          <!-- the real tabs -->
+          {% for tab in site.tabs %}
+            <li class="nav-item{% if tab.url == page.url %}{{ " active" }}{% endif %}">
+              <a href="{{ tab.url | relative_url }}" class="nav-link"{% if tab.url == page.url %} aria-current="page"{% endif %}>
+                <i class="fa-fw {{ tab.icon }}" aria-hidden="true"></i>
+                {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
 
-  <div class="sidebar-bottom d-flex flex-wrap  align-items-center w-100">
-    {% unless site.theme_mode %}
-      <button type="button" class="btn btn-link nav-link" aria-label="Switch Mode" id="mode-toggle">
-        <i class="fas fa-adjust"></i>
-      </button>
+                <span>{{ locale.tabs[tab_name] | default: tab.title }}</span>
+              </a>
+            </li>
+            <!-- .nav-item -->
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </div>
 
-      {% if site.data.contact.size > 0 %}
-        <span class="icon-border"></span>
-      {% endif %}
-    {% endunless %}
-
+  <div class="sidebar-bottom">
     {% for entry in site.data.contact %}
       {% case entry.type %}
         {% when 'github', 'twitter' %}
@@ -87,7 +86,7 @@
             rel="{{ link_types }}"
           {% endunless %}
         >
-          <i class="{{ entry.icon }}"></i>
+          <i class="{{ entry.icon }}" aria-hidden="true"></i>
         </a>
       {% endif %}
     {% endfor %}

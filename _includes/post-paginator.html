@@ -10,8 +10,8 @@
     {% endif %}
 
     <li class="page-item {% unless paginator.previous_page %}disabled{% endunless %}">
-      <a class="page-link" href="{{ prev_url }}" aria-label="previous-page">
-        <i class="fas fa-angle-left"></i>
+      <a class="page-link" href="{{ prev_url }}" aria-label="{{ site.data.locales[lang].post.button.previous | default: 'Previous' }}"{% unless paginator.previous_page %} aria-disabled="true" tabindex="-1"{% endunless %}>
+        <i class="fas fa-angle-left" aria-hidden="true"></i>
       </a>
     </li>
 
@@ -47,6 +47,7 @@
         <li class="page-item {% if i == paginator.page %} active{% endif %}">
           <a
             class="page-link"
+            {% if i == paginator.page %}aria-current="page"{% endif %}
             href="{% if i > 1 %}{{ site.paginate_path | replace: ':num', i | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}"
           >
             {{- i -}}
@@ -82,8 +83,8 @@
     {% endif %}
 
     <li class="page-item {% unless paginator.next_page_path %}disabled{% endunless %}">
-      <a class="page-link" href="{{ next_url }}" aria-label="next-page">
-        <i class="fas fa-angle-right"></i>
+      <a class="page-link" href="{{ next_url }}" aria-label="{{ site.data.locales[lang].post.button.next | default: 'Next' }}"{% unless paginator.next_page_path %} aria-disabled="true" tabindex="-1"{% endunless %}>
+        <i class="fas fa-angle-right" aria-hidden="true"></i>
       </a>
     </li>
   </ul>

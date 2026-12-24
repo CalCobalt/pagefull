@@ -47,8 +47,10 @@ npm run colors          # 从头像提取 MD3 配色 → assets/colors.json
 | 文件 | 作用 |
 | --- | --- |
 | `_sass/themes/_md3-colors.scss` | **唯一的配色来源**，定义全部 `--md3-*` CSS 变量（亮/暗两套） |
-| `_sass/layout/_md3-layout.scss` | MD3 布局组件：按钮、卡片、抽屉、文本域、排版 |
-| `_sass/pages/_md3-pages.scss` | 覆盖 Chirpy 现有类的 MD3 风格（`.post-preview`、`.pagination`、`.tag` 等） |
+| `_sass/layout/_site-frame.scss` | 响应式站点框架：阅读宽度、栏目布局、键盘焦点 |
+| `_sass/pages/_home.scss` | 首页头像、介绍区和分组文章列表 |
+| `_sass/layout/_md3-layout.scss` | MD3 示例页使用的按钮、卡片和文本域组件 |
+| `_sass/pages/` | 文章、分类、标签、归档、搜索等页面的独立样式 |
 | `_sass/abstracts/_md3-utilities.scss` | 网格 / 间距 / 文字工具类 |
 | `_sass/themes/_light.scss` / `_dark.scss` | 把 `--md3-*` 映射进 Chirpy 原有主题变量 |
 | `assets/colors.json` | `npm run colors` 的参考输出（供比对，非运行时依赖） |
@@ -56,6 +58,8 @@ npm run colors          # 从头像提取 MD3 配色 → assets/colors.json
 
 主题切换：`_javascript/modules/theme.js` 在 `<html>` 上写 `data-mode="light|dark"`，
 `_md3-colors.scss` 按该属性（以及 `prefers-color-scheme`）切换变量。
+
+首页与导航共用 `_config.yml` 中的 `avatar`。首页简介由 `journal_intro` 设置；如需恢复悬浮看板娘，可将 `live2d` 改为 `true`。
 
 ### 配色如何再生（换头像/换主题色时）
 

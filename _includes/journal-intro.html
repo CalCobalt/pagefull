@@ -1,0 +1,19 @@
+{% assign ui = site.data.locales[include.lang].ui %}
+<section class="journal-intro" aria-labelledby="journal-title">
+  <div class="journal-intro-copy">
+    <p class="journal-kind">{{ ui.blog | default: "Personal blog" }}</p>
+    <h1 id="journal-title">{{ site.title | escape }}</h1>
+    <p class="journal-summary">{{ site.journal_intro | default: site.description | escape }}</p>
+    <a class="journal-action" href="#post-list">
+      <i class="fas fa-arrow-down" aria-hidden="true"></i>
+      {{ ui.articles | default: "Articles" }}
+    </a>
+  </div>
+  {% if site.avatar and site.avatar != empty %}
+    {%- capture avatar_url -%}{% include media-url.html src=site.avatar %}{%- endcapture -%}
+    <div class="journal-art" aria-hidden="true">
+      <span class="journal-orbit"></span>
+      <img src="{{ avatar_url | escape }}" width="220" height="220" alt="" fetchpriority="high">
+    </div>
+  {% endif %}
+</section>

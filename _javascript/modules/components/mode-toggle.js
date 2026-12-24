@@ -1,15 +1,18 @@
-/**
- * Add listener for theme mode toggle
- */
-
-const $toggle = document.getElementById('mode-toggle');
+const toggle = document.getElementById('mode-toggle');
 
 export function modeWatcher() {
-  if (!$toggle) {
-    return;
+  if (!toggle) return;
+
+  function sync() {
+    toggle.setAttribute('aria-pressed', String(Theme.visualState === Theme.DARK));
   }
 
-  $toggle.addEventListener('click', () => {
+  sync();
+  toggle.addEventListener('click', () => {
     Theme.flip();
+    sync();
+  });
+  window.addEventListener('message', (event) => {
+    if (event.source === window && event.data?.id === Theme.ID) sync();
   });
 }

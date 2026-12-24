@@ -1,19 +1,64 @@
 const ATTR_DISPLAY = 'sidebar-display';
-const $sidebar = document.getElementById('sidebar');
-const $trigger = document.getElementById('sidebar-trigger');
-const $mask = document.getElementById('mask');
-
-class SidebarUtil {
-  static #isExpanded = false;
-
-  static toggle() {
-    this.#isExpanded = !this.#isExpanded;
-    document.body.toggleAttribute(ATTR_DISPLAY, this.#isExpanded);
-    $sidebar.classList.toggle('z-2', this.#isExpanded);
-    $mask.classList.toggle('d-none', !this.#isExpanded);
-  }
-}
+const sidebar = document.getElementById('sidebar');
+const trigger = document.getElementById('sidebar-trigger');
+const close = document.getElementById('sidebar-close');
+const mask = document.getElementById('mask');
+const content = document.getElementById('main-wrapper');
+const skipLink = document.querySelector('.skip-link');
+const desktop = window.matchMedia('(min-width: 850px)');
 
 export function initSidebar() {
-  $trigger.onclick = $mask.onclick = () => SidebarUtil.toggle();
+  let expanded = false;
+
+  function setExpanded(next, restoreFocus = true) {
+    expanded = next;
+    document.body.toggleAttribute(ATTR_DISPLAY, expanded);
+    trigger.setAttribute('aria-expanded', String(expanded));
+    mask.classList.toggle('d-none', !expanded);
+
+    if (expanded) {
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      close.focus();
+    } else {
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+    }
+
+    content.inert = expanded;
+    skipLink.inert = expanded;
+
+    if (!expanded && restoreFocus) {
+      trigger.focus();
+    }
+  }
+
+  trigger.addEventListener('click', () => setExpanded(true));
+  close.addEventListener('click', () => setExpanded(false));
+  mask.addEventListener('click', () => setExpanded(false));
+  desktop.addEventListener('change', ({ matches }) => {
+    if (matches && expanded) setExpanded(false, false);
+  });
+
+  sidebar.addEventListener('keydown', (event) => {
+    if (!expanded) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setExpanded(false);
+    }
+
+    if (event.key === 'Tab') {
+      const items = sidebar.querySelectorAll('a[href], button:not([disabled])');
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
 }

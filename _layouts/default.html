@@ -16,16 +16,22 @@ layout: compress
 <html lang="{{ page.lang | default: site.alt_lang | default: site.lang }}" {{ prefer_mode }}>
   {% include head.html %}
 
-  <body>
+  <body class="layout-{{ page.layout | escape }}">
+    <a href="#main-content" class="skip-link">{{ site.data.locales[lang].ui.skip | default: "Skip to content" }}</a>
     {% include sidebar.html lang=lang %}
 
     <div id="main-wrapper" class="d-flex justify-content-center">
-      <div class="container d-flex flex-column px-xxl-5">
+      <div class="container site-frame d-flex flex-column">
         {% include topbar.html lang=lang %}
 
-        <div class="row flex-grow-1">
-          <main aria-label="Main Content" class="col-12 col-lg-11 col-xl-9 px-md-4">
-            {% if layout.refactor or layout.layout == 'default' %}
+        <div class="row site-content flex-grow-1">
+          {% if page.layout == "home" and paginator.page == 1 %}
+            {% include journal-intro.html lang=lang %}
+          {% endif %}
+          <main id="main-content" tabindex="-1">
+            {% if page.layout == 'home' %}
+              {{ content }}
+            {% elsif layout.refactor or layout.layout == 'default' %}
               {% include refactor-content.html content=content lang=lang %}
             {% else %}
               {{ content }}
@@ -33,10 +39,15 @@ layout: compress
           </main>
 
           <!-- panel -->
-          <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
+          <aside aria-label="{{ site.data.locales[lang].ui.explore | default: "Explore" }}" id="panel-wrapper">
             <div class="access">
-              {% include_cached update-list.html lang=lang %}
+              {% unless page.layout == "home" %}
+                {% include_cached update-list.html lang=lang %}
+              {% endunless %}
               {% include_cached trending-tags.html lang=lang %}
+              {% if page.layout == "home" %}
+                {% include journal-archive.html lang=lang %}
+              {% endif %}
             </div>
 
             {% for _include in layout.panel_includes %}
@@ -48,7 +59,7 @@ layout: compress
 
         <div class="row">
           <!-- tail -->
-          <div id="tail-wrapper" class="col-12 col-lg-11 col-xl-9 px-md-4">
+          <div id="tail-wrapper">
             {% for _include in layout.tail_includes %}
               {% assign _include_path = _include | append: '.html' %}
               {% include {{ _include_path }} lang=lang %}
@@ -62,15 +73,17 @@ layout: compress
       </div>
 
       <aside aria-label="Scroll to Top">
-        <button id="back-to-top" type="button" class="btn btn-lg btn-box-shadow">
-          <i class="fas fa-angle-up"></i>
+        <button id="back-to-top" type="button" class="btn btn-lg" aria-label="{{ site.data.locales[lang].ui.back_to_top | default: "Back to top" }}">
+          <i class="fas fa-angle-up" aria-hidden="true"></i>
         </button>
       </aside>
     </div>
 
     <div id="mask" class="d-none position-fixed w-100 h-100 z-1"></div>
 
-    <script src="https://cdn.jsdelivr.net/gh/CalCobalt/live2d-widget@1.1.1/dist/autoload.js"></script>
+    {% if site.live2d %}
+      <script src="https://cdn.jsdelivr.net/gh/CalCobalt/live2d-widget@1.1.1/dist/autoload.js"></script>
+    {% endif %}
 
     {% if site.pwa.enabled %}
       {% include_cached notification.html lang=lang %}

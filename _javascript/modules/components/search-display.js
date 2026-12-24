@@ -12,6 +12,7 @@ const resultWrapper = document.getElementById('search-result-wrapper');
 const results = document.getElementById('search-results');
 const input = document.getElementById('search-input');
 const hints = document.getElementById('search-hints');
+const desktop = window.matchMedia('(min-width: 850px)');
 
 // CSS class names
 const LOADED = 'd-block';
@@ -63,7 +64,7 @@ class ResultSwitch {
       content.forEach((el) => {
         el.classList.remove(UNLOADED);
       });
-      input.textContent = '';
+      input.value = '';
       this.resultVisible = false;
     }
   }
@@ -74,6 +75,13 @@ function isMobileView() {
 }
 
 export function displaySearch() {
+  function closeSearch(restoreFocus = true) {
+    const mobile = isMobileView();
+    MobileSearchBar.off();
+    ResultSwitch.off();
+    if (restoreFocus && mobile) btnSearchTrigger.focus();
+  }
+
   btnSearchTrigger.addEventListener('click', () => {
     MobileSearchBar.on();
     ResultSwitch.on();
@@ -81,8 +89,18 @@ export function displaySearch() {
   });
 
   btnCancel.addEventListener('click', () => {
-    MobileSearchBar.off();
-    ResultSwitch.off();
+    closeSearch();
+  });
+
+  desktop.addEventListener('change', ({ matches }) => {
+    if (matches && isMobileView()) closeSearch(false);
+  });
+
+  document.getElementById('topbar').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && ResultSwitch.resultVisible) {
+      event.preventDefault();
+      closeSearch();
+    }
   });
 
   input.addEventListener('focus', () => {

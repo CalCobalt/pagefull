@@ -98,7 +98,13 @@ theme_mode: # [light | dark]
 cdn:
 
 # the avatar on sidebar, support local or CORS resources
-avatar: "./files/avatar/donkomon.jpg"
+avatar: "/files/avatar/terui-arisu.jpg"
+
+# Keep the reading area clear by default; enable to show the floating mascot.
+live2d: false
+
+# Short description on the blog home page.
+journal_intro: "随手记下的见闻，和想留存的网络片段。"
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.
 # It can be overridden by a customized `page.image` in front matter.

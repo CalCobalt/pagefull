@@ -2,17 +2,17 @@
   /* Framework color - MD3 Colors */
   --main-bg: var(--md3-surface, white);
   --mask-bg: var(--md3-outline, #c1c3c5);
-  --main-border-color: var(--md3-primary-container, #f3f3f3);
+  --main-border-color: var(--md3-outline-variant);
 
   /* Common color - MD3 Colors */
   --text-color: var(--md3-on-surface, #34343c);
-  --text-muted-color: var(--md3-outline, #757575);
+  --text-muted-color: var(--md3-on-surface-variant);
   --text-muted-highlight-color: inherit;
   --heading-color: var(--md3-on-background, #2a2a2a);
   --label-color: var(--md3-outline, #585858);
   --blockquote-border-color: var(--md3-secondary-container, #eeeeee);
   --blockquote-text-color: var(--md3-outline, #757575);
-  --link-color: var(--md3-primary, #0056b2);
+  --link-color: var(--md3-accent-text);
   --link-underline-color: var(--md3-primary-container, #dee2e6);
   --button-bg: var(--md3-surface, #ffffff);
   --btn-border-color: var(--md3-outline, #e9ecef);

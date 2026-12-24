@@ -35,7 +35,7 @@ npm run lint:scss       # 检查 SCSS 风格（stylelint）
 npm run lint:fix:scss   # 自动修复
 npm test                # 同 lint:scss
 npm run build           # 构建 CSS + JS 产物
-npm run colors          # 从头像提取 MD3 配色 → assets/colors.json
+npm run colors          # 从水蓝色种子生成 MD3 参考配色 → assets/colors.json
 ```
 
 ## 维护指南
@@ -69,32 +69,23 @@ node scripts/extract-md3-colors.mjs files/avatar/your-image.jpg assets/colors.js
 
 # 2. 打开 assets/colors.json 查看 primary/secondary/tertiary 及其 container 角色
 
-# 3. 把想要的角色值手抄进 _sass/themes/_md3-colors.scss 的 $md3-light-* / $md3-dark-*
+# 3. 将所需角色值写入 _sass/themes/_md3-colors.scss 的亮色和暗色 --md3-* 变量
 ```
 
 要点：
 
-- 生成值偏柔和，通常需要**手调**到符合品牌调性（当前是粉色 `#C86496` 系）。
+- 当前以 `#52B9E7` 为水蓝色种子；`npm run colors` 可重新生成参考配色。
 - **不要直接**用生成的 `on-primary`/`on-secondary` 等 on-* 颜色对，先验对比度（见下）。
 - `assets/colors.json` 只是参考快照，改 SCSS 后记得同步它（或删掉避免误导）。
 
 ### 对比度约束（重要）
 
-亮色模式的主色 `#C86496` 上放白色只有 3.67:1，低于 MD3 的 **4.5:1**。
-因此本主题亮色模式的 `on-primary/secondary/tertiary` 用深品红 `#3A0022`（实测 4.56–5.28:1）。
-**任何新配色的 on-* 颜色都必须验证对比度**，可用：
-
-```bash
-node -e "
-const {themeFromSourceColor,argbFromRgb,hexFromArgb}=require('@material/material-color-utilities');
-// ...用 HCT 生成后自行核对对比度
-"
-```
+种子色只用于生成调色板。浅色模式把深蓝 `#006687` 用作按钮主色并搭配白字，深色模式则用亮蓝 `#73D1FF` 搭配深字。改动任何 `on-*` 颜色时，应在浅色和深色模式下分别验证实际文字背景的对比度（普通文本至少 **4.5:1**）。
 
 ### 已知约定
 
 - 组件 hover/active 用 `color-mix(in srgb, var(--md3-primary) N%, transparent)` 生成状态层，
-  **不要硬编码** `rgba(200,100,150,...)` 之类的源色字面量。
+  **不要硬编码**主题色。
 - 分割线用 `--md3-outline-variant`（暗色模式下可见），不要用 `rgba(0,0,0,...)`。
 - `assets/js/dist/` 是构建产物，由 `npm run build` 重新生成；`_javascript/` 才是源码。
 - `.gitignore` 已忽略 `build.log`、`*.sai2`、`*.psd` 等本地/源文件，不要提交它们。

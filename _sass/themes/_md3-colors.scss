@@ -1,149 +1,73 @@
-/* MD3 Colors Theme */
-// Generated from: files/avatar/donkomon.jpg
-// Source Color: #C86496
-// Regenerate: npm run colors  (scripts/extract-md3-colors.mjs)
-// The primary/secondary/tertiary values below are hand-tuned from the
-// generated palette to keep the blog's pink brand identity.
+/* MD3 water-blue palette, generated from #52b9e7 and tuned for the journal. */
+// Reference scheme: npm run colors (assets/colors.json).
 
-// Light Mode
-$md3-light-primary: #c86496;
+@mixin dark-colors {
+  color-scheme: dark;
 
-// Light-mode on-* colors use a dark tone (not white): white on the pink
-// brand colors only reaches 3.4–3.8:1, below MD3's 4.5:1 requirement.
-$md3-light-on-primary: #3a0022;
-$md3-light-primary-container: #f0d9e8;
-$md3-light-on-primary-container: #5b203d;
-$md3-light-secondary: #c964c9;
-$md3-light-on-secondary: #3a0022;
-$md3-light-secondary-container: #f0d9f0;
-$md3-light-on-secondary-container: #5b205b;
-$md3-light-tertiary: #c96464;
-$md3-light-on-tertiary: #3a0022;
-$md3-light-tertiary-container: #f0dada;
-$md3-light-on-tertiary-container: #5b1f1f;
-$md3-light-background: #fffbfe;
-$md3-light-on-background: #1c1b1f;
-$md3-light-surface: #fffbfe;
-$md3-light-on-surface: #1c1b1f;
-$md3-light-surface-variant: #e7e0ec;
-$md3-light-on-surface-variant: #49454f;
-$md3-light-outline: #79747e;
-$md3-light-outline-variant: #cac4d0;
+  --md3-primary: #73d1ff;
+  --md3-on-primary: #003548;
+  --md3-primary-container: #004d67;
+  --md3-on-primary-container: #c1e8ff;
+  --md3-secondary: #b5cad7;
+  --md3-on-secondary: #1f333d;
+  --md3-secondary-container: #364954;
+  --md3-on-secondary-container: #d0e6f3;
+  --md3-tertiary: #c8c2ea;
+  --md3-on-tertiary: #302c4c;
+  --md3-tertiary-container: #474364;
+  --md3-on-tertiary-container: #e5deff;
+  --md3-background: #191c1e;
+  --md3-on-background: #e1e2e5;
+  --md3-surface: #191c1e;
+  --md3-on-surface: #e1e2e5;
+  --md3-surface-variant: #40484c;
+  --md3-on-surface-variant: #c0c7cd;
+  --md3-outline: #8a9297;
+  --md3-outline-variant: #40484c;
+  --md3-surface-container-low: #22292d;
+  --md3-surface-container: #282f34;
+  --md3-surface-container-high: #353c41;
+  --md3-accent-text: var(--md3-primary);
+  --md3-hero-surface: #003c51;
+}
 
-// Dark Mode
-$md3-dark-primary: #e3b0c9;
-$md3-dark-on-primary: #481930;
-$md3-dark-primary-container: #933463;
-$md3-dark-on-primary-container: #f0d9e8;
-$md3-dark-secondary: #e3a5e3;
-$md3-dark-on-secondary: #3c1a3c;
-$md3-dark-secondary-container: #9a3c9a;
-$md3-dark-on-secondary-container: #f0d9f0;
-$md3-dark-tertiary: #e39090;
-$md3-dark-on-tertiary: #3c1818;
-$md3-dark-tertiary-container: #9a3636;
-$md3-dark-on-tertiary-container: #f0dada;
-$md3-dark-background: #1c1b1f;
-$md3-dark-on-background: #e7e0ec;
-$md3-dark-surface: #1c1b1f;
-$md3-dark-on-surface: #e7e0ec;
-$md3-dark-surface-variant: #49454f;
-$md3-dark-on-surface-variant: #cac4d0;
-$md3-dark-outline: #938f99;
-$md3-dark-outline-variant: #49454f;
-
-// Light color scheme — also the default (`:root`), so the bare selector must
-// come first; the dark overrides below it win when they match.
+// Default to light; system and explicit dark share one set of tokens.
 :root {
   color-scheme: light;
 
-  --md3-surface-container-low: #f8f2f6;
-  --md3-surface-container: #f3ebf1;
-  --md3-surface-container-high: #eadfe8;
-  --md3-accent-text: #85365e;
-  --md3-hero-surface: #f1dce9;
-  --md3-primary: #{$md3-light-primary};
-  --md3-on-primary: #{$md3-light-on-primary};
-  --md3-primary-container: #{$md3-light-primary-container};
-  --md3-on-primary-container: #{$md3-light-on-primary-container};
-  --md3-secondary: #{$md3-light-secondary};
-  --md3-on-secondary: #{$md3-light-on-secondary};
-  --md3-secondary-container: #{$md3-light-secondary-container};
-  --md3-on-secondary-container: #{$md3-light-on-secondary-container};
-  --md3-tertiary: #{$md3-light-tertiary};
-  --md3-on-tertiary: #{$md3-light-on-tertiary};
-  --md3-tertiary-container: #{$md3-light-tertiary-container};
-  --md3-on-tertiary-container: #{$md3-light-on-tertiary-container};
-  --md3-background: #{$md3-light-background};
-  --md3-on-background: #{$md3-light-on-background};
-  --md3-surface: #{$md3-light-surface};
-  --md3-on-surface: #{$md3-light-on-surface};
-  --md3-surface-variant: #{$md3-light-surface-variant};
-  --md3-on-surface-variant: #{$md3-light-on-surface-variant};
-  --md3-outline: #{$md3-light-outline};
-  --md3-outline-variant: #{$md3-light-outline-variant};
+  --md3-primary: #006687;
+  --md3-on-primary: #ffffff;
+  --md3-primary-container: #c1e8ff;
+  --md3-on-primary-container: #001e2b;
+  --md3-secondary: #4d616c;
+  --md3-on-secondary: #ffffff;
+  --md3-secondary-container: #d0e6f3;
+  --md3-on-secondary-container: #091e27;
+  --md3-tertiary: #5f5a7d;
+  --md3-on-tertiary: #ffffff;
+  --md3-tertiary-container: #e5deff;
+  --md3-on-tertiary-container: #1b1736;
+  --md3-background: #fbfcfe;
+  --md3-on-background: #191c1e;
+  --md3-surface: #fbfcfe;
+  --md3-on-surface: #191c1e;
+  --md3-surface-variant: #dce3e9;
+  --md3-on-surface-variant: #40484c;
+  --md3-outline: #71787d;
+  --md3-outline-variant: #c0c7cd;
+  --md3-surface-container-low: #f0f7fd;
+  --md3-surface-container: #eaf2f7;
+  --md3-surface-container-high: #e2e9ef;
+  --md3-accent-text: #005977;
+  --md3-hero-surface: #dbf1ff;
 }
 
-// Dark color scheme (system preference)
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode='light']) {
-    color-scheme: dark;
-
-    --md3-surface-container-low: #231f24;
-    --md3-surface-container: #2a252c;
-    --md3-surface-container-high: #342e36;
-    --md3-accent-text: #edacd0;
-    --md3-hero-surface: #572c46;
-    --md3-primary: #{$md3-dark-primary};
-    --md3-on-primary: #{$md3-dark-on-primary};
-    --md3-primary-container: #{$md3-dark-primary-container};
-    --md3-on-primary-container: #{$md3-dark-on-primary-container};
-    --md3-secondary: #{$md3-dark-secondary};
-    --md3-on-secondary: #{$md3-dark-on-secondary};
-    --md3-secondary-container: #{$md3-dark-secondary-container};
-    --md3-on-secondary-container: #{$md3-dark-on-secondary-container};
-    --md3-tertiary: #{$md3-dark-tertiary};
-    --md3-on-tertiary: #{$md3-dark-on-tertiary};
-    --md3-tertiary-container: #{$md3-dark-tertiary-container};
-    --md3-on-tertiary-container: #{$md3-dark-on-tertiary-container};
-    --md3-background: #{$md3-dark-background};
-    --md3-on-background: #{$md3-dark-on-background};
-    --md3-surface: #{$md3-dark-surface};
-    --md3-on-surface: #{$md3-dark-on-surface};
-    --md3-surface-variant: #{$md3-dark-surface-variant};
-    --md3-on-surface-variant: #{$md3-dark-on-surface-variant};
-    --md3-outline: #{$md3-dark-outline};
-    --md3-outline-variant: #{$md3-dark-outline-variant};
+    @include dark-colors;
   }
 }
 
-// Dark theme explicit (user chose dark, or theme_mode: dark)
 :root[data-mode='dark'] {
-  color-scheme: dark;
-
-  --md3-surface-container-low: #231f24;
-  --md3-surface-container: #2a252c;
-  --md3-surface-container-high: #342e36;
-  --md3-accent-text: #edacd0;
-  --md3-hero-surface: #572c46;
-  --md3-primary: #{$md3-dark-primary};
-  --md3-on-primary: #{$md3-dark-on-primary};
-  --md3-primary-container: #{$md3-dark-primary-container};
-  --md3-on-primary-container: #{$md3-dark-on-primary-container};
-  --md3-secondary: #{$md3-dark-secondary};
-  --md3-on-secondary: #{$md3-dark-on-secondary};
-  --md3-secondary-container: #{$md3-dark-secondary-container};
-  --md3-on-secondary-container: #{$md3-dark-on-secondary-container};
-  --md3-tertiary: #{$md3-dark-tertiary};
-  --md3-on-tertiary: #{$md3-dark-on-tertiary};
-  --md3-tertiary-container: #{$md3-dark-tertiary-container};
-  --md3-on-tertiary-container: #{$md3-dark-on-tertiary-container};
-  --md3-background: #{$md3-dark-background};
-  --md3-on-background: #{$md3-dark-on-background};
-  --md3-surface: #{$md3-dark-surface};
-  --md3-on-surface: #{$md3-dark-on-surface};
-  --md3-surface-variant: #{$md3-dark-surface-variant};
-  --md3-on-surface-variant: #{$md3-dark-on-surface-variant};
-  --md3-outline: #{$md3-dark-outline};
-  --md3-outline-variant: #{$md3-dark-outline-variant};
+  @include dark-colors;
 }

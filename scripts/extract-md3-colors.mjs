@@ -6,9 +6,9 @@
  * Pipeline: node-vibrant extracts the image's dominant color, then
  * `@material/material-color-utilities` (official HCT/CAM16) expands it into a
  * full MD3 scheme. Usage:
- *   node scripts/extract-md3-colors.mjs <image-path> [output-path]
+ *   node scripts/extract-md3-colors.mjs [image-path] [output-path]
  *
- * Defaults: image `files/avatar/donkomon.jpg`, output `assets/colors.json`.
+ * Defaults: the site’s water-blue seed, output `assets/colors.json`.
  * The generated `assets/colors.json` is a reference; the live theme values
  * live in `_sass/themes/_md3-colors.scss` and are hand-tuned from it, so
  * re-running this script does NOT overwrite the SCSS.
@@ -20,12 +20,10 @@ import fs from 'fs';
 import path from 'path';
 
 // Get image path from command line
-const imagePath = process.argv[2] || 'files/avatar/donkomon.jpg';
+const imagePath = process.argv[2];
 const outputPath = process.argv[3] || 'assets/colors.json';
 
-// Fallback source color (matches the blog's brand pink #C86496) when no image
-// can be read.
-const FALLBACK_SOURCE = { r: 200, g: 100, b: 150 };
+const THEME_SOURCE = { r: 82, g: 185, b: 231 }; // #52b9e7
 
 // MD3 scheme roles, in the order used for the JSON output.
 const ROLE_LABELS = [
@@ -88,15 +86,10 @@ async function extractSourceColor(imagePath) {
 }
 
 async function main() {
-  console.log(`\n🎨 Extracting MD3 colors from: ${imagePath}\n`);
-
-  let source;
-  try {
+  let source = THEME_SOURCE;
+  if (imagePath) {
+    console.log(`\n🎨 Extracting MD3 colors from: ${imagePath}\n`);
     source = await extractSourceColor(imagePath);
-  } catch (error) {
-    console.error('⚠️ Error reading image:', error.message);
-    console.error('   Falling back to the default source color #C86496.');
-    source = FALLBACK_SOURCE;
   }
 
   const argb = argbFromRgb(source.r, source.g, source.b);
@@ -115,7 +108,7 @@ async function main() {
   }
 
   // Save to file
-  fs.writeFileSync(outputPath, JSON.stringify(theme, null, 2));
+  fs.writeFileSync(outputPath, JSON.stringify(theme, null, 2) + '\n');
   console.log(`✅ Color palette saved to: ${outputPath}\n`);
 
   // Print colors

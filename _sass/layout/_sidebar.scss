@@ -7,10 +7,6 @@
     --sidebar-width: #{v.$sidebar-width};
   }
 
-  body {
-    position: relative;
-  }
-
   #main-wrapper {
     margin-left: var(--sidebar-width);
   }
@@ -35,22 +31,18 @@
   color: var(--md3-on-surface);
 
   @include bp.lg {
-    position: absolute;
-    overflow: visible;
+    overflow: hidden;
 
-    // Keep navigation in view without pinning the contact links above the page end.
+    // Scroll the navigation independently on short screens so the contacts stay visible.
     .sidebar-nav-region {
-      flex: 1;
+      margin-inline: -8px;
+      padding: 4px 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
-    .sidebar-nav-content {
-      position: sticky;
-      top: calc(24px + env(safe-area-inset-top));
-      max-height: calc(100vh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-      max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-      margin-inline: -8px;
-      padding-inline: 8px;
-      overflow-y: auto;
+    .sidebar-bottom {
+      flex-shrink: 0;
     }
   }
 

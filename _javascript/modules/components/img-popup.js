@@ -23,7 +23,7 @@ function updateImages(current, reverse) {
 }
 
 export function imgPopup() {
-  if (document.querySelector('.popup') === null) {
+  if (typeof GLightbox !== 'function' || document.querySelector('.popup') === null) {
     return;
   }
 

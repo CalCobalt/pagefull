@@ -7,6 +7,9 @@ layout: compress
 {% include origin-type.html %}
 
 {% include lang.html %}
+{% if page.layout == 'post' %}
+  {% include toc-status.html %}
+{% endif %}
 
 {% if site.theme_mode %}
   {% capture prefer_mode %}data-mode="{{ site.theme_mode }}"{% endcapture %}
@@ -16,7 +19,7 @@ layout: compress
 <html lang="{{ page.lang | default: site.alt_lang | default: site.lang }}" {{ prefer_mode }}>
   {% include head.html %}
 
-  <body class="layout-{{ page.layout | escape }}">
+  <body class="layout-{{ page.layout | escape }}{% unless page.layout == 'home' or enable_toc %} layout-single{% endunless %}">
     <a href="#main-content" class="skip-link">{{ site.data.locales[lang].ui.skip | default: "Skip to content" }}</a>
     {% include sidebar.html lang=lang %}
 
@@ -38,26 +41,21 @@ layout: compress
             {% endif %}
           </main>
 
-          <!-- panel -->
-          <aside aria-label="{{ site.data.locales[lang].ui.explore | default: "Explore" }}" id="panel-wrapper">
-            <div class="access">
-              {% unless page.layout == "home" %}
-                {% include_cached update-list.html lang=lang %}
-              {% endunless %}
-              {% include_cached trending-tags.html lang=lang %}
-              {% if page.layout == "home" %}
-                {% include journal-archive.html lang=lang %}
+          {% if page.layout == 'home' or enable_toc %}
+            <aside aria-label="{% if enable_toc %}{{ site.data.locales[lang].panel.toc | default: 'Contents' }}{% else %}{{ site.data.locales[lang].ui.explore | default: 'Explore' }}{% endif %}" id="panel-wrapper">
+              {% if page.layout == 'home' %}
+                <div class="access">
+                  {% include_cached trending-tags.html lang=lang %}
+                  {% include journal-archive.html lang=lang %}
+                </div>
+              {% else %}
+                {% include toc.html lang=lang %}
               {% endif %}
-            </div>
-
-            {% for _include in layout.panel_includes %}
-              {% assign _include_path = _include | append: '.html' %}
-              {% include {{ _include_path }} lang=lang %}
-            {% endfor %}
-          </aside>
+            </aside>
+          {% endif %}
         </div>
 
-        <div class="row">
+        <div class="row site-tail">
           <!-- tail -->
           <div id="tail-wrapper">
             {% for _include in layout.tail_includes %}

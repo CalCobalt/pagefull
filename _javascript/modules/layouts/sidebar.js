@@ -1,6 +1,7 @@
 const ATTR_DISPLAY = 'sidebar-display';
 const sidebar = document.getElementById('sidebar');
 const trigger = document.getElementById('sidebar-trigger');
+const fallback = document.getElementById('nav-fallback');
 const close = document.getElementById('sidebar-close');
 const mask = document.getElementById('mask');
 const content = document.getElementById('main-wrapper');
@@ -8,6 +9,8 @@ const skipLink = document.querySelector('.skip-link');
 const desktop = window.matchMedia('(min-width: 850px)');
 
 export function initSidebar() {
+  if (!sidebar || !trigger || !fallback || !close || !mask || !content || !skipLink) return;
+
   let expanded = false;
 
   function setExpanded(next, restoreFocus = true) {
@@ -61,4 +64,15 @@ export function initSidebar() {
       }
     }
   });
+
+  // Do not replace a fallback disclosure the reader has already opened.
+  function upgradeNavigation() {
+    if (fallback.open) return;
+    document.documentElement.classList.add('sidebar-ready');
+    if (fallback.contains(document.activeElement)) trigger.focus();
+    fallback.removeEventListener('toggle', upgradeNavigation);
+  }
+
+  fallback.addEventListener('toggle', upgradeNavigation);
+  upgradeNavigation();
 }

@@ -32,17 +32,24 @@
               <span>{{ locale.tabs.home }}</span>
             </a>
           </li>
-          <!-- the real tabs -->
+          <!-- Exact current page and current taxonomy branch are separate states. -->
+          {% assign current_branch = '' %}
+          {% if page.layout == 'category' %}
+            {% assign current_branch = 'categories' %}
+          {% elsif page.layout == 'tag' %}
+            {% assign current_branch = 'tags' %}
+          {% endif %}
           {% for tab in site.tabs %}
-            <li class="nav-item{% if tab.url == page.url %}{{ " active" }}{% endif %}">
-              <a href="{{ tab.url | relative_url }}" class="nav-link"{% if tab.url == page.url %} aria-current="page"{% endif %}>
+            {% if tab.nav == false %}
+              {% continue %}
+            {% endif %}
+            {% assign tab_name = tab.url | split: '/' | last %}
+            <li class="nav-item{% if tab.url == page.url or tab_name == current_branch %} active{% endif %}">
+              <a href="{{ tab.url | relative_url }}" class="nav-link"{% if tab.url == page.url %} aria-current="page"{% elsif tab_name == current_branch %} aria-current="location"{% endif %}>
                 <i class="fa-fw {{ tab.icon }}" aria-hidden="true"></i>
-                {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
-
                 <span>{{ locale.tabs[tab_name] | default: tab.title }}</span>
               </a>
             </li>
-            <!-- .nav-item -->
           {% endfor %}
         </ul>
       </nav>

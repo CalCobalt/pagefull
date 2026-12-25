@@ -60,7 +60,7 @@ function resumeIcon(btn) {
 function setCodeClipboard() {
   const clipboardList = document.querySelectorAll(clipboardSelector);
 
-  if (clipboardList.length === 0) {
+  if (typeof ClipboardJS !== 'function' || clipboardList.length === 0) {
     return;
   }
 

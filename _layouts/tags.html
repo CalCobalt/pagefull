@@ -1,22 +1,22 @@
 ---
 layout: page
-# All the Tags of posts.
 ---
 
-<div id="tags" class="d-flex flex-wrap mx-xl-2">
+<ul id="tags" role="list">
   {% assign tags = '' | split: '' %}
-  {% for t in site.tags %}
-    {% assign tags = tags | push: t[0] %}
+  {% for entry in site.tags %}
+    {% assign tags = tags | push: entry[0] %}
   {% endfor %}
 
   {% assign sorted_tags = tags | sort_natural %}
-
-  {% for t in sorted_tags %}
-    <div>
-      <a class="tag" href="{{ t | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}">
-        {{ t -}}
-        <span class="text-muted">{{ site.tags[t].size }}</span>
+  {% for tag in sorted_tags %}
+    {% assign tag_url = tag | slugify | url_encode | prepend: '/tags/' | append: '/' %}
+    <li>
+      <a class="tag" href="{{ tag_url | relative_url }}">
+        <i class="fas fa-tag" aria-hidden="true"></i>
+        <span>{{ tag | escape }}</span>
+        <span class="tag-count">{{ site.tags[tag].size }}</span>
       </a>
-    </div>
+    </li>
   {% endfor %}
-</div>
+</ul>

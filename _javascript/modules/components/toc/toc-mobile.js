@@ -14,6 +14,7 @@ const CLOSING = 'closing';
 export class TocMobile {
   static #invisible = true;
   static #barHeight = 16 * 3; // 3rem
+  static #opener;
 
   static options = {
     tocSelector: '#toc-popup-content',
@@ -59,21 +60,25 @@ export class TocMobile {
     return $popup.open;
   }
 
-  static showPopup() {
+  static showPopup(opener) {
+    if ($popup.open) return;
+    this.#opener = opener;
     this.lockScroll(true);
     $popup.showModal();
     const activeItem = $popup.querySelector('li.is-active-li');
-    activeItem.scrollIntoView({ block: 'center' });
+    activeItem?.scrollIntoView({ block: 'center' });
   }
 
   static hidePopup() {
-    $popup.toggleAttribute(CLOSING);
+    if (!$popup.open || $popup.hasAttribute(CLOSING)) return;
+    $popup.setAttribute(CLOSING, '');
 
     $popup.addEventListener(
       'animationend',
       () => {
-        $popup.toggleAttribute(CLOSING);
+        $popup.removeAttribute(CLOSING);
         $popup.close();
+        if (this.#opener?.getClientRects().length) this.#opener.focus({ preventScroll: true });
       },
       { once: true }
     );
@@ -106,7 +111,7 @@ export class TocMobile {
     this.initBar();
 
     [...$triggers].forEach((trigger) => {
-      trigger.onclick = () => this.showPopup();
+      trigger.onclick = () => this.showPopup(trigger);
     });
 
     $popup.onclick = (e) => this.clickBackdrop(e);

@@ -129,7 +129,7 @@
       background: var(--md3-surface-container-high);
     }
 
-    &[aria-current="page"] {
+    &[aria-current] {
       color: var(--md3-on-primary-container);
       background: var(--md3-primary-container);
       font-weight: 700;

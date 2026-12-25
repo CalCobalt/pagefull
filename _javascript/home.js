@@ -1,8 +1,7 @@
-import { basic, initSidebar, initTopbar } from './modules/layouts';
+import { basic, initSidebar } from './modules/layouts';
 import { initLocaleDatetime, loadImg } from './modules/components';
 
+initSidebar();
+basic();
 loadImg();
 initLocaleDatetime();
-initSidebar();
-initTopbar();
-basic();

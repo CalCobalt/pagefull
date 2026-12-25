@@ -1,10 +1,24 @@
 <!-- The Search results -->
 
-<div id="search-result-wrapper" class="d-flex justify-content-center d-none">
+{% assign search = site.data.locales[include.lang].search %}
+{% assign empty_message = 'No results for {query}. Try a shorter keyword.' %}
+{% assign count_message = 'Results found: {count}' %}
+<section id="search-result-wrapper" aria-label="{{ search.hint | default: 'Search' | escape }}" data-index-url="{{ '/assets/js/data/search.json' | relative_url | escape }}" tabindex="-1" hidden>
   <div class="col-11 content">
+    <p id="search-status" role="status" aria-live="polite" aria-atomic="true"
+      data-start="{{ search.start | default: 'Enter a keyword to search posts.' | escape }}"
+      data-loading="{{ search.loading | default: 'Loading the search index…' | escape }}"
+      data-unavailable="{{ search.unavailable | default: 'The search index could not be loaded.' | escape }}"
+      data-empty="{{ search.no_results | default: empty_message | escape }}"
+      data-count="{{ search.count | default: count_message | escape }}"
+    ></p>
+    <div id="search-recovery" hidden>
+      <button id="search-retry" class="site-icon-button" type="button" hidden>{{ search.retry | default: 'Retry' }}</button>
+      <a class="site-icon-button" href="{{ '/tags/' | relative_url }}">{{ search.browse | default: 'Browse tags' }}</a>
+    </div>
     <div id="search-hints">
       {% include_cached trending-tags.html lang=include.lang %}
     </div>
-    <div id="search-results" class="d-flex flex-wrap justify-content-center text-muted mt-3"></div>
+    <div id="search-results" class="text-muted"></div>
   </div>
-</div>
+</section>

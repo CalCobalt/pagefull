@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "404: Page not found"
+title: "404 · 页面不存在"
 permalink: /404.html
 
 redirect_from:
@@ -12,3 +12,7 @@ redirect_from:
 {% include lang.html %}
 
 <p class="lead">{{ site.data.locales[lang].not_found.statement }}</p>
+<div class="not-found-actions">
+  <a class="md3-button md3-button-filled" href="{{ "/" | relative_url }}">返回首页</a>
+  <a class="md3-button md3-button-outlined" href="{{ "/archives/" | relative_url }}">查看归档</a>
+</div>

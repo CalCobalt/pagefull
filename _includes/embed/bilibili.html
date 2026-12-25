@@ -1,9 +1,9 @@
 <iframe
   class="embed-video"
+  title="{{ include.title | default: '哔哩哔哩视频播放器' | escape }}"
   loading="lazy"
   src="https://player.bilibili.com/player.html?bvid={{ include.id }}"
-  scrolling="no"
-  frameborder="0"
-  framespacing="0"
-  allowfullscreen="true"
+  style="border: 0"
+  allowfullscreen
 ></iframe>
+<p class="embed-fallback"><a href="https://www.bilibili.com/video/{{ include.id }}">在哔哩哔哩观看视频</a></p>

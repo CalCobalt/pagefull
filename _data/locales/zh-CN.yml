@@ -33,12 +33,20 @@ tabs:
 search:
   hint: 搜索
   cancel: 取消
-  no_results: 搜索结果为空
+  clear: 清空搜索
+  start: 输入关键词搜索文章。
+  loading: 正在加载搜索索引…
+  unavailable: 暂时无法加载搜索索引。
+  no_results: 找不到“{query}”。试试更短的关键词。
+  count: 找到 {count} 条结果
+  retry: 重试
+  browse: 浏览标签
 
 panel:
   lastmod: 最近更新
   trending_tags: 热门标签
-  toc: 文章内容
+  toc: 文章目录
+  close_toc: 关闭文章目录
 
 copyright:
   # Shown at the bottom of the post
@@ -74,6 +82,7 @@ post:
     unit: 分钟
     prompt: 阅读
   relate_posts: 相关文章
+  navigation: 上下篇文章
   share: 分享
   button:
     next: 下一篇

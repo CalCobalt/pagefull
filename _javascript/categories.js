@@ -1,7 +1,4 @@
-import { basic, initSidebar, initTopbar } from './modules/layouts';
-import { categoryCollapse } from './modules/components';
+import { basic, initSidebar } from './modules/layouts';
 
-basic();
 initSidebar();
-initTopbar();
-categoryCollapse();
+basic();

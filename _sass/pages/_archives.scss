@@ -1,56 +1,20 @@
 @use '../abstracts/md3-tokens' as *;
 
-#archives {
-  .year {
-    margin: $md3-spacing-xl 0 $md3-spacing-sm;
-    padding-inline: $md3-spacing-lg;
+.archive-year {
+  & + & {
+    margin-top: $md3-spacing-xxl;
+  }
+
+  > h2 {
+    margin: 0 0 $md3-spacing-sm;
     color: var(--md3-on-surface);
     font-size: 1.375rem;
     font-weight: 700;
     line-height: 1.3;
   }
+}
 
-  ul {
-    margin-bottom: $md3-spacing-xxl;
-    padding: $md3-spacing-xs $md3-spacing-lg;
-    border: 1px solid var(--md3-outline-variant);
-    border-radius: $md3-radius-md;
-    background: var(--md3-surface-container-low);
-  }
-
-  li {
-    display: grid;
-    grid-template-columns: 2ch max-content minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: $md3-spacing-sm;
-    padding-block: $md3-spacing-md;
-
-    & + li {
-      border-top: 1px solid var(--md3-outline-variant);
-    }
-
-    a {
-      margin-inline-start: $md3-spacing-sm;
-      border-bottom: 0;
-      color: var(--md3-on-surface);
-      font-weight: 500;
-      overflow-wrap: anywhere;
-
-      &:hover {
-        border-bottom: 0;
-        color: var(--md3-accent-text) !important;
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-      }
-    }
-  }
-
-  .date {
-    --text-muted-color: var(--md3-on-surface-variant);
-
-    color: var(--md3-on-surface-variant);
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
+/* Override the inherited Chirpy dark-mode striped rows. */
+#archives .index-list > li:nth-child(odd) {
+  background-image: none;
 }

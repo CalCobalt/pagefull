@@ -5,6 +5,7 @@
   --frame-gap: clamp(24px, 4vw, 52px);
   --frame-panel: 224px;
   --frame-gutter: clamp(16px, 4vw, 52px);
+  --reading-width: 780px;
 
   width: 100%;
   max-width: 1216px;
@@ -33,18 +34,51 @@
 }
 
 #main-content {
-  max-width: 780px;
+  max-width: var(--reading-width);
   margin-inline: auto;
 }
 
 #tail-wrapper {
-  max-width: 780px;
+  max-width: var(--reading-width);
   padding: 0;
   margin-inline: auto;
 
   @include bp.xl {
     width: calc(100% - var(--frame-gap) - var(--frame-panel));
     margin-inline: 0;
+  }
+}
+
+.layout-single .site-content.row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.layout-single #tail-wrapper,
+.layout-post #tail-wrapper {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.layout-post {
+  --reading-inset: 0.25rem;
+
+  .site-tail {
+    --bs-gutter-x: 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--frame-gap);
+  }
+
+  &:not(.layout-single) .site-tail {
+    @include bp.xl {
+      grid-template-columns: minmax(0, 1fr) var(--frame-panel);
+    }
+  }
+
+  #tail-wrapper {
+    min-width: 0;
+    padding-inline: var(--reading-inset);
   }
 }
 

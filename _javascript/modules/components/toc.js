@@ -16,7 +16,7 @@ function refresh(e) {
 }
 
 function init() {
-  if (document.querySelector('main>article[data-toc="true"]') === null) {
+  if (typeof tocbot === 'undefined' || document.querySelector('main>article[data-toc="true"]') === null) {
     return;
   }
 
@@ -27,6 +27,7 @@ function init() {
     mobile.init();
   }
 
+  document.documentElement.classList.add('toc-ready');
   const $tocWrapper = document.getElementById('toc-wrapper');
   $tocWrapper.classList.remove('invisible');
 

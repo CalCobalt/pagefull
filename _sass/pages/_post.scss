@@ -4,16 +4,26 @@
 @use '../abstracts/md3-tokens' as *;
 @use '../abstracts/placeholders';
 
-@mixin -dot($pl: 0.25rem, $pr: 0.25rem) {
-  content: '\2022';
-  padding-left: $pl;
-  padding-right: $pr;
+.reading-article {
+  padding-inline: var(--reading-inset);
+}
+
+.reading-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $md3-spacing-xs $md3-spacing-lg;
+}
+
+.reading-cover {
+  order: 1;
+  flex-basis: 100%;
 }
 
 main > article[data-toc] > header {
   --text-muted-color: var(--md3-on-surface-variant);
 
-  padding-bottom: $md3-spacing-xl;
+  padding-bottom: $md3-spacing-lg;
   border-bottom: 1px solid var(--md3-outline-variant);
 
   h1 {
@@ -33,10 +43,6 @@ main > article[data-toc] > header {
   }
 
   .post-meta {
-    span + span::before {
-      @include -dot;
-    }
-
     em,
     time {
       @extend %text-highlight;
@@ -50,7 +56,7 @@ main > article[data-toc] > header {
   }
 
   h1 + .post-meta {
-    margin-top: 1.5rem;
+    margin-top: $md3-spacing-lg;
   }
 }
 
@@ -59,7 +65,9 @@ main > article[data-toc] > header {
 
   --text-muted-color: var(--md3-on-surface-variant);
 
-  margin-top: 3rem;
+  display: grid;
+  gap: $md3-spacing-xs;
+  margin-top: $md3-spacing-xl;
   padding: $md3-spacing-lg;
   border: 1px solid var(--md3-outline-variant);
   border-radius: $md3-radius-md;
@@ -119,14 +127,11 @@ main > article[data-toc] > header {
 }
 
 .post-tail-bottom {
-  @include bp.lte(bp.get(sm)) {
-    flex-wrap: wrap-reverse !important;
-
-    > div:first-child {
-      width: 100%;
-      margin-top: 1rem;
-    }
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $md3-spacing-xs $md3-spacing-lg;
 }
 
 .share-mastodon {
@@ -159,11 +164,11 @@ main > article[data-toc] > header {
 }
 
 #tail-wrapper .post-navigation {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: $md3-spacing-sm;
 
-  .btn {
+  .post-direction {
     display: block;
     min-width: 0;
     padding: $md3-spacing-md;
@@ -174,26 +179,21 @@ main > article[data-toc] > header {
     text-align: start;
     overflow-wrap: anywhere;
 
-    &:not(.disabled):hover {
-      border-color: var(--md3-outline-variant) !important;
-      background: var(--md3-surface-container-high) !important;
-      color: var(--md3-accent-text) !important;
+    &:hover {
+      background: var(--md3-surface-container-high);
+      color: var(--md3-accent-text);
     }
 
-    &.disabled {
-      background: transparent;
-      color: var(--md3-on-surface-variant);
-    }
-
-    &::before {
+    span {
+      display: block;
       color: var(--md3-on-surface-variant);
       font-size: 0.75rem;
       font-weight: 600;
-      content: attr(aria-label);
     }
   }
 
-  p {
+  strong {
+    display: block;
     margin: $md3-spacing-xs 0 0;
     font-size: 0.9375rem;
     font-weight: 600;
@@ -293,6 +293,10 @@ main > article[data-toc] > header {
   &.invisible {
     top: -3rem;
   }
+}
+
+html:not(.toc-ready) :is(#toc-bar, #toc-solo-trigger) {
+  display: none !important;
 }
 
 #toc-solo-trigger {
@@ -395,8 +399,16 @@ main > article[data-toc] > header {
 /* --- Related Posts --- */
 
 #related-posts {
-  > h3 {
-    @include mx.label(1.1rem, 600);
+  > h2 {
+    margin: 0 0 $md3-spacing-md;
+    color: var(--md3-on-surface);
+    font-size: 1.125rem;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: $md3-spacing-sm;
   }
 
   time {
@@ -428,12 +440,12 @@ main > article[data-toc] > header {
     &:hover {
       background: var(--md3-surface-container-high);
 
-      h4 {
+      h3 {
         color: var(--md3-accent-text);
       }
     }
 
-    h4 {
+    h3 {
       @extend %text-clip;
     }
   }
@@ -458,6 +470,12 @@ main > article[data-toc] > header {
 }
 
 main > article[data-toc] > .content {
+  margin-block: $md3-spacing-xl 0;
+
+  iframe {
+    max-inline-size: 100%;
+  }
+
   h2,
   h3,
   h4 {

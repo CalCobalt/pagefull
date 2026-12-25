@@ -1,49 +1,187 @@
-<!--
-  Jekyll Simple Search loader
-  See: <https://github.com/christian-fei/Simple-Jekyll-Search>
--->
-
-{% capture result_elem %}
-  <article class="px-1 px-sm-2 px-lg-4 px-xl-0">
-    <header>
-      <h2><a href="{url}">{title}</a></h2>
-      <div class="post-meta d-flex flex-column flex-sm-row text-muted mt-1 mb-1">
-        {categories}
-        {tags}
-      </div>
-    </header>
-    <p>{content}</p>
-  </article>
-{% endcapture %}
-
-{% capture not_found %}<p class="mt-5">{{ site.data.locales[include.lang].search.no_results }}</p>{% endcapture %}
-
 <script>
-  {% comment %} Note: dependent library will be loaded in `js-selector.html` {% endcomment %}
-  document.addEventListener('DOMContentLoaded', () => {
-    SimpleJekyllSearch({
-      searchInput: document.getElementById('search-input'),
-      resultsContainer: document.getElementById('search-results'),
-      json: '{{ '/assets/js/data/search.json' | relative_url }}',
-      searchResultTemplate: '{{ result_elem | strip_newlines }}',
-      noResultsText: '{{ not_found }}',
-      templateMiddleware: function(prop, value, template) {
-        if (prop === 'categories') {
-          if (value === '') {
-            return `${value}`;
-          } else {
-            return `<div class="me-sm-4"><i class="far fa-folder fa-fw"></i>${value}</div>`;
-          }
-        }
+  (() => {
+    const topbar = document.getElementById('topbar');
+    const trigger = document.getElementById('search-trigger');
+    const input = document.getElementById('search-input');
+    const clear = document.getElementById('search-clear');
+    const cancel = document.getElementById('search-cancel');
+    const wrapper = document.getElementById('search-result-wrapper');
+    const results = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
+    const hints = document.getElementById('search-hints');
+    const recovery = document.getElementById('search-recovery');
+    const retry = document.getElementById('search-retry');
+    const skipLink = document.querySelector('.skip-link');
+    const content = document.querySelectorAll('.site-frame > :is(.site-content, .site-tail)');
+    const desktop = window.matchMedia('(min-width: 850px)');
+    const normalize = (text) => text.normalize('NFKC').toLocaleLowerCase();
+    let entries = null;
+    let pending = false;
+    let failed = false;
+    let mobileOpen = false;
+    let debounce;
 
-        if (prop === 'tags') {
-          if (value === '') {
-            return `${value}`;
-          } else {
-            return `<div><i class="fa fa-tag fa-fw"></i>${value}</div>`;
-          }
+    function makeText(tag, text, className) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function renderEntry(entry) {
+      const article = document.createElement('article');
+      const heading = document.createElement('h2');
+      const link = makeText('a', entry.title);
+      link.href = entry.url;
+      heading.append(link);
+      article.append(heading);
+      if (entry.categories || entry.tags) {
+        const meta = document.createElement('div');
+        meta.className = 'post-meta d-flex flex-column flex-sm-row text-muted mt-1 mb-1';
+        for (const [value, icon] of [[entry.categories, 'far fa-folder'], [entry.tags, 'fas fa-tag']]) {
+          if (!value) continue;
+          const label = document.createElement('span');
+          const graphic = document.createElement('i');
+          graphic.className = `${icon} fa-fw`;
+          graphic.setAttribute('aria-hidden', 'true');
+          label.append(graphic, value);
+          meta.append(label);
         }
+        article.append(meta);
       }
+      if (entry.content) article.append(makeText('p', entry.content));
+      return article;
+    }
+
+    function setStatus(state, replacement, value) {
+      const message = status.dataset[state];
+      const text = replacement ? message.replace(replacement, () => value) : message;
+      if (status.textContent !== text) status.textContent = text;
+      recovery.hidden = state !== 'empty' && state !== 'unavailable';
+      retry.hidden = state !== 'unavailable';
+    }
+
+    function renderResults() {
+      const query = input.value.trim();
+      if (!query || wrapper.hidden) return;
+      if (pending) return setStatus('loading');
+      if (failed) return setStatus('unavailable');
+      if (!entries) return;
+      const normalizedQuery = normalize(query);
+      const tokens = normalizedQuery.split(/\s+/);
+      const matches = entries.filter(entry => tokens.every(token => entry.keywords.includes(token)));
+      matches.sort((a, b) => Number(b.titleKey.includes(normalizedQuery)) - Number(a.titleKey.includes(normalizedQuery)));
+      results.replaceChildren(...matches.map(renderEntry));
+      if (matches.length) {
+        setStatus('count', '{count}', matches.length);
+      } else {
+        setStatus('empty', '{query}', query);
+      }
+    }
+
+    async function loadIndex() {
+      if (pending || entries) return;
+      pending = true;
+      failed = false;
+      renderResults();
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(wrapper.dataset.indexUrl, { signal: controller.signal });
+        if (!response.ok) throw new Error('Search index request failed');
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('Invalid search index');
+        const parser = new DOMParser();
+        entries = data.flatMap(item => {
+          if (typeof item?.title !== 'string' || typeof item.url !== 'string') return [];
+          let url;
+          try {
+            url = new URL(item.url, location.href);
+          } catch {
+            return [];
+          }
+          if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) return [];
+          const categories = String(item.categories ?? '');
+          const tags = String(item.tags ?? '');
+          /* post-description.html escapes this field; decode entities without parsing markup. */
+          const snippet = String(item.content ?? '').replaceAll('<', '&lt;');
+          const content = parser.parseFromString(snippet, 'text/html').body.textContent;
+          return [{ title: item.title, url, categories, tags, content,
+            titleKey: normalize(item.title), keywords: normalize([item.title, categories, tags, content].join(' ')) }];
+        });
+      } catch {
+        failed = true;
+      } finally {
+        window.clearTimeout(timeout);
+        pending = false;
+        window.clearTimeout(debounce);
+        renderResults();
+      }
+    }
+
+    function sync() {
+      const query = input.value.trim();
+      const visible = mobileOpen || Boolean(query);
+      wrapper.hidden = !visible;
+      topbar.classList.toggle('search-mobile-open', mobileOpen);
+      trigger.setAttribute('aria-expanded', String(mobileOpen));
+      content.forEach(element => element.classList.toggle('d-none', visible));
+      skipLink?.setAttribute('href', visible ? '#search-result-wrapper' : '#main-content');
+      clear.hidden = input.value === '';
+      hints.hidden = Boolean(query);
+      window.clearTimeout(debounce);
+      results.replaceChildren();
+      if (!query) {
+        recovery.hidden = true;
+        status.textContent = visible ? status.dataset.start : '';
+      } else if (pending || failed) {
+        renderResults();
+      } else if (!entries) {
+        loadIndex();
+      } else {
+        debounce = window.setTimeout(renderResults, 160);
+      }
+    }
+
+    function closeSearch() {
+      mobileOpen = false;
+      input.value = '';
+      sync();
+      (desktop.matches ? input : trigger).focus();
+    }
+
+    trigger.addEventListener('click', () => {
+      mobileOpen = true;
+      sync();
+      input.focus();
     });
-  });
+    cancel.addEventListener('click', closeSearch);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      sync();
+      input.focus();
+    });
+    input.addEventListener('input', event => {
+      if (!event.isComposing) sync();
+    });
+    input.addEventListener('compositionend', sync);
+    retry.addEventListener('click', () => {
+      input.focus();
+      loadIndex();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || wrapper.hidden) return;
+      if (!topbar.contains(event.target) && !wrapper.contains(event.target)) return;
+      event.preventDefault();
+      closeSearch();
+    });
+    desktop.addEventListener('change', ({ matches }) => {
+      const focused = document.activeElement;
+      mobileOpen = !matches && Boolean(input.value.trim());
+      sync();
+      if (matches && (focused === cancel || focused === trigger)) input.focus();
+      if (!matches && !mobileOpen && (focused === input || focused === clear)) trigger.focus();
+    });
+    document.documentElement.classList.add('search-ready');
+  })();
 </script>

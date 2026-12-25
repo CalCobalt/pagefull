@@ -28,6 +28,8 @@ class LocaleHelper {
 }
 
 export function initLocaleDatetime() {
+  if (typeof dayjs === 'undefined' || !window.dayjs_plugin_localizedFormat) return;
+
   dayjs.locale(LocaleHelper.locale);
   dayjs.extend(window.dayjs_plugin_localizedFormat);
 

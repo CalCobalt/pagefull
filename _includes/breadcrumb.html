@@ -1,0 +1,67 @@
+{% assign breadcrumb_locale = site.data.locales[include.lang] %}
+{% assign breadcrumb_tab = page.url | split: '/' | last %}
+{% assign branch = '' %}
+{% assign parent_category = '' %}
+{% if page.layout == 'category' %}
+  {% assign branch = 'categories' %}
+  {% assign first_category_post = page.posts | first %}
+  {% assign first_category_parent = first_category_post.categories[0] %}
+  {% if first_category_parent and first_category_parent != page.title %}
+    {% assign parent_category = first_category_parent %}
+    {% for post in page.posts %}
+      {% if post.categories[0] != parent_category or post.categories[1] != page.title %}
+        {% assign parent_category = '' %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% elsif page.layout == 'tag' %}
+  {% assign branch = 'tags' %}
+{% endif %}
+
+{% if branch != empty %}
+  {% assign branch_url = branch | prepend: '/' | append: '/' %}
+  {% assign branch_title = breadcrumb_locale.tabs[branch] %}
+{% endif %}
+{% if parent_category != empty %}
+  {% assign parent_category_url = parent_category | slugify | url_encode | prepend: '/categories/' | append: '/' %}
+{% endif %}
+
+{% assign breadcrumb_language = include.lang | slice: 0, 2 %}
+{% if include.mode == 'return' %}
+  {% assign return_title = parent_category | default: branch_title %}
+  {% assign return_url = branch_url %}
+  {% if parent_category != empty %}
+    {% assign return_url = parent_category_url %}
+  {% endif %}
+  <p class="index-return">
+    <a href="{{ return_url | relative_url }}">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      {% if breadcrumb_language == 'zh' %}返回{% else %}Back to {% endif %}{{ return_title | escape }}
+    </a>
+  </p>
+{% else %}
+  {% assign breadcrumb_nav_label = 'Breadcrumb' %}
+  {% if breadcrumb_language == 'zh' %}
+    {% assign breadcrumb_nav_label = '当前路径' %}
+  {% endif %}
+  <nav id="breadcrumb" aria-label="{{ breadcrumb_nav_label }}">
+    {% if page.layout == 'home' or page.url == '/' %}
+      <span aria-current="page">{{ breadcrumb_locale.tabs.home | capitalize }}</span>
+    {% else %}
+      <span><a href="{{ '/' | relative_url }}">{{ breadcrumb_locale.tabs.home | capitalize }}</a></span>
+      {% if branch != empty %}
+        <span><a href="{{ branch_url | relative_url }}">{{ branch_title | escape }}</a></span>
+        {% if parent_category != empty %}
+          <span><a href="{{ parent_category_url | relative_url }}">{{ parent_category | escape }}</a></span>
+        {% endif %}
+      {% endif %}
+      {% if page.collection == 'tabs' %}
+        {% assign current_crumb = breadcrumb_locale.tabs[breadcrumb_tab] | default: page.title %}
+      {% else %}
+        {% assign current_crumb = page.title %}
+      {% endif %}
+      <span aria-current="page">{{ current_crumb | escape }}</span>
+    {% endif %}
+  </nav>
+{% endif %}

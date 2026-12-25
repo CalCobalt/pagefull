@@ -1,11 +1,14 @@
 @use '../abstracts/md3-tokens' as *;
 
 #tags {
-  --text-muted-color: var(--md3-on-surface-variant);
-
+  display: flex;
+  flex-wrap: wrap;
   gap: $md3-spacing-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-  > div {
+  > li {
     min-width: 0;
     max-width: 100%;
   }
@@ -17,27 +20,37 @@
     min-height: 2.75rem;
     max-width: 100%;
     padding: $md3-spacing-xs $md3-spacing-md;
-    border: 1px solid var(--md3-outline-variant);
+    border: 0;
     border-radius: $md3-radius-full;
     background: var(--md3-surface-container-low);
     color: var(--md3-on-surface);
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 600;
+    text-decoration: none;
     overflow-wrap: anywhere;
-
-    span {
-      padding: 0 $md3-spacing-xs;
-      border-radius: $md3-radius-full;
-      background: var(--md3-surface-container-high);
-      font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
-    }
 
     &:hover,
     &:focus-visible {
-      border-bottom: 1px solid var(--md3-outline-variant);
+      border: 0;
       background: var(--md3-surface-container-high);
-      color: var(--md3-accent-text) !important;
+      color: var(--md3-on-surface) !important;
     }
+
+    i {
+      color: var(--md3-accent-text);
+      font-size: 0.75rem;
+    }
+  }
+
+  .tag-count {
+    flex: none;
+    min-width: 1.375rem;
+    padding-inline: $md3-spacing-xs;
+    border-radius: $md3-radius-full;
+    background: var(--md3-secondary-container);
+    color: var(--md3-on-secondary-container);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 }

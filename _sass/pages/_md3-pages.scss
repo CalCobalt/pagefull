@@ -1,6 +1,7 @@
 /* MD3 reading pages and showcase tags */
 
 @use '../abstracts/md3-tokens' as *;
+@use '../abstracts/breakpoints' as bp;
 
 /* The generic page title is otherwise hidden on narrow Chirpy layouts. */
 main > article > h1.dynamic-title {
@@ -40,6 +41,87 @@ main > article > .content {
 
   a.img-link {
     border: 0;
+  }
+
+  a.md3-button {
+    text-decoration: none;
+
+    &.md3-button-filled {
+      border: 0;
+
+      &:hover {
+        color: var(--md3-on-primary) !important;
+      }
+    }
+
+    &.md3-button-outlined:hover {
+      border-color: var(--md3-primary);
+      color: var(--md3-primary) !important;
+    }
+  }
+}
+
+.about-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: $md3-spacing-md;
+  margin-bottom: $md3-spacing-xxl;
+  padding: $md3-spacing-lg;
+  border-radius: $md3-radius-lg;
+  background: var(--md3-surface-container-low);
+
+  @include bp.sm {
+    align-items: center;
+    gap: $md3-spacing-xl;
+    padding: $md3-spacing-xl;
+  }
+
+  .about-avatar {
+    flex: none;
+    width: 3.5rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: $md3-radius-full;
+
+    @include bp.sm {
+      width: 6rem;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .about-intro {
+    min-width: 0;
+
+    p {
+      margin: 0;
+    }
+
+    .about-lead {
+      font-size: 1.25rem;
+      font-weight: 650;
+    }
+  }
+}
+
+.about-links,
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $md3-spacing-sm;
+  margin-top: $md3-spacing-lg;
+
+  .md3-button {
+    height: auto;
+    min-height: 44px;
+    padding: $md3-spacing-sm $md3-spacing-lg;
+    box-shadow: none;
+    text-align: center;
   }
 }
 

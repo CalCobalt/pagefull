@@ -13,8 +13,9 @@ script_includes:
 {% include toc-status.html %}
 
 <article class="reading-article" data-toc="{{ enable_toc }}">
+  <div class="reading-progress" aria-hidden="true"></div>
   <header>
-    <h1 data-toc-skip>{{ page.title }}</h1>
+    <h1 data-toc-skip><span id="journal-route-title" data-journal-route-title>{{ page.title }}</span></h1>
     {% if page.description %}
       <p class="post-desc mb-3">{{ page.description }}</p>
     {% endif %}
@@ -109,7 +110,7 @@ script_includes:
       <i class="fa-solid fa-angle-right fa-fw"></i>
     </button>
 
-    <dialog id="toc-popup" class="p-0" aria-labelledby="toc-popup-label">
+    <dialog id="toc-popup" class="p-0" aria-labelledby="toc-popup-label" closedby="any">
       <div class="header d-flex flex-row align-items-center justify-content-between">
         <div id="toc-popup-label" class="label text-truncate py-2 ms-4">{{- site.data.locales[lang].panel.toc | default: 'Contents' -}}</div>
         <button id="toc-popup-close" type="button" class="btn mx-1 my-1 opacity-75" aria-label="{{ site.data.locales[lang].panel.close_toc | default: 'Close contents' }}">

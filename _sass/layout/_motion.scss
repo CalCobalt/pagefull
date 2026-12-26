@@ -1,121 +1,251 @@
-@use '../abstracts/md3-tokens' as m;
+@use 'sass:list';
+@use '../abstracts/breakpoints' as bp;
 
-/* MD3 motion: entrance and state changes use only compositor-friendly properties. */
 :root {
-  --md3-motion-ease: #{m.$md3-easing};
-  --md3-motion-emphasized: #{m.$md3-easing-emphasized};
-  --md3-motion-short: 160ms;
-  --md3-motion-medium: 240ms;
+  // M3 Expressive Specs, ‘Web: Convert springs to curves’. Keep opacity/color separate from transforms.
+  // https://m3.material.io/styles/motion/overview/specs#web-convert-springs-to-curves
+  @each $type, $speeds in (
+    spatial: (fast: (350ms, cubic-bezier(0.42, 1.67, 0.21, 0.9)), default: (500ms, cubic-bezier(0.38, 1.21, 0.22, 1)), slow: (650ms, cubic-bezier(0.39, 1.29, 0.35, 0.98))),
+    effects: (fast: (150ms, cubic-bezier(0.31, 0.94, 0.34, 1)), default: (200ms, cubic-bezier(0.34, 0.8, 0.34, 1)), slow: (300ms, cubic-bezier(0.34, 0.88, 0.34, 1)))
+  ) {
+    @each $speed, $spec in $speeds {
+      --md3-#{$type}-#{$speed}-duration: #{list.nth($spec, 1)};
+      --md3-#{$type}-#{$speed}-curve: #{list.nth($spec, 2)};
+      --md3-#{$type}-#{$speed}: var(--md3-#{$type}-#{$speed}-duration) var(--md3-#{$type}-#{$speed}-curve);
+    }
+  }
+
+  // Legacy emphasized transition curves are still prescribed for page enter/exit.
+  --md3-motion-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md3-motion-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md3-motion-stagger: 44ms;
 }
 
-html {
-  -webkit-tap-highlight-color: transparent;
-}
-
-:is(a, button, [role='button'], summary, input, select, textarea) {
+:is(a, button, [role="button"], summary, input, select, textarea) {
   touch-action: manipulation;
 }
 
-:is(a, button, [role='button'], summary) {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-/* A touch focus is not keyboard focus. Preserve visible focus rings for keyboard users. */
-:is(a, button, [role='button'], summary):focus:not(:focus-visible) {
+/* A focusable scroll destination should not inherit the control-sized focus ring. */
+#post-list:focus {
   outline: none;
-  box-shadow: none;
 }
 
-@keyframes md3-content-enter {
+.motion-ripple-host {
+  position: relative;
+}
+
+[data-journal-route-title] {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
+.motion-ripple {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.motion-ripple-ink {
+  position: absolute;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+@keyframes md3-rise-in {
   from {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes md3-reveal-in {
+  from {
+    transform: translateY(24px) scale(0.975);
+  }
+}
+
+@keyframes md3-fade-in {
+  from {
+    opacity: var(--md3-from-opacity, 0);
+  }
+}
+
+@keyframes md3-route-in {
+  from {
+    transform: translateY(26px) scale(0.988);
+  }
+}
+
+@keyframes md3-fade-out {
+  to {
     opacity: 0;
-    transform: translateY(10px);
+  }
+}
+
+@keyframes md3-ripple-spread {
+  from {
+    transform: scale(0.08);
+  }
+}
+
+@keyframes md3-ripple-fade {
+  from {
+    opacity: 0.16;
   }
 
   to {
-    opacity: 1;
-    transform: translateY(0);
+    opacity: 0;
   }
 }
 
-body:not(.no-motion) {
-  #main-content,
-  #panel-wrapper {
-    animation: md3-content-enter var(--md3-motion-medium) var(--md3-motion-emphasized) both;
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ripple-ink {
+    animation: md3-ripple-spread var(--md3-spatial-fast) both,
+      md3-ripple-fade var(--md3-effects-slow) 50ms both;
   }
 
-  #panel-wrapper {
-    animation-delay: 60ms;
+  @view-transition {
+    navigation: auto;
   }
 
-  .site-icon-button,
-  .journal-action,
-  .md3-button,
-  .topic-chip,
-  .page-link,
-  .post-direction,
-  .share-icons > :is(a, button) {
-    transition: transform var(--md3-motion-short) var(--md3-motion-emphasized),
-      background-color var(--md3-motion-short) var(--md3-motion-ease),
-      color var(--md3-motion-short) var(--md3-motion-ease),
-      box-shadow var(--md3-motion-short) var(--md3-motion-ease);
+  .journal-title-incoming #journal-route-title {
+    view-transition-name: journal-title;
   }
 
-  .journal-entry-link,
-  #search-results > article,
-  .related-grid .post-preview {
-    transition: transform var(--md3-motion-short) var(--md3-motion-emphasized),
-      background-color var(--md3-motion-short) var(--md3-motion-ease),
-      box-shadow var(--md3-motion-short) var(--md3-motion-ease);
+  ::view-transition {
+    background: var(--md3-surface);
+    pointer-events: none;
   }
-}
 
-@media (hover: hover) and (pointer: fine) {
-  body:not(.no-motion) {
-    .journal-action:hover,
-    .md3-button:hover,
-    .site-icon-button:hover,
-    .topic-chip:hover,
-    .page-link:hover,
-    .post-direction:hover,
-    .share-icons > :is(a, button):hover {
-      transform: translateY(-2px);
+  ::view-transition-old(root) {
+    animation: md3-fade-out 150ms var(--md3-motion-exit) both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    animation: md3-route-in 400ms var(--md3-motion-enter) both,
+      md3-fade-in var(--md3-effects-slow) both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-group(journal-title) {
+    z-index: 1;
+    animation-duration: 400ms;
+    animation-timing-function: var(--md3-motion-enter);
+  }
+
+  ::view-transition-old(journal-title) {
+    animation: md3-fade-out 130ms var(--md3-motion-exit) both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(journal-title) {
+    animation: md3-fade-in 200ms var(--md3-effects-default-curve) 55ms both;
+    mix-blend-mode: normal;
+  }
+
+  @include bp.lg {
+    #sidebar {
+      view-transition-name: site-navigation;
     }
 
-    .journal-entry-link:hover,
-    #search-results > article:hover,
-    .related-grid .post-preview:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--md3-on-surface) 10%, transparent);
+    ::view-transition-group(site-navigation),
+    ::view-transition-old(site-navigation),
+    ::view-transition-new(site-navigation) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(site-navigation) {
+      display: none;
+    }
+  }
+
+  :root:not(:has(:target)) :is(.index-heading, .layout-page #main-content > article > header, #tags > li:nth-child(-n + 6)) {
+    animation: md3-rise-in var(--md3-spatial-fast) backwards, md3-fade-in var(--md3-effects-fast) backwards;
+  }
+
+  .motion-revealed:not(:focus-within) {
+    --md3-from-opacity: 0.55;
+    --md3-reveal-delay: calc(var(--md3-motion-stagger) * var(--motion-step, 0));
+
+    animation: md3-reveal-in var(--md3-spatial-default) var(--md3-reveal-delay) backwards,
+      md3-fade-in var(--md3-effects-default) var(--md3-reveal-delay) backwards;
+  }
+
+  #search-result-wrapper:not([hidden]):not(:focus-within) {
+    animation: md3-rise-in var(--md3-spatial-default) backwards, md3-fade-in var(--md3-effects-default) backwards;
+  }
+
+  #search-results > article:nth-child(-n + 5):not(:focus-within) {
+    --md3-from-opacity: 0.6;
+    --md3-reveal-delay: 0ms;
+
+    animation: md3-reveal-in var(--md3-spatial-fast) var(--md3-reveal-delay) backwards,
+      md3-fade-in var(--md3-effects-fast) var(--md3-reveal-delay) backwards;
+
+    @for $i from 2 through 5 {
+      &:nth-child(#{$i}) {
+        --md3-reveal-delay: calc(var(--md3-motion-stagger) * #{$i - 1});
+      }
+    }
+  }
+
+  #topbar.search-mobile-open :is(#search, #search-cancel) {
+    --md3-from-opacity: 0.6;
+
+    animation: md3-search-expand var(--md3-spatial-default), md3-fade-in var(--md3-effects-default);
+    transform-origin: right center;
+  }
+
+  :is(.site-icon-button, .journal-action, .journal-entry-link, .md3-button, .topic-chip, .page-link, .post-direction, .index-row, .category-group-link, .tag, .category-trigger, .share-icons > :is(a, button)) {
+    transition: scale var(--md3-spatial-fast),
+      translate var(--md3-spatial-fast),
+      background-color var(--md3-effects-fast),
+      color var(--md3-effects-fast);
+
+    &:active {
+      scale: 0.96;
+    }
+  }
+
+  :is(.journal-entry-arrow, .index-chevron, .category-trigger i) {
+    transition: transform var(--md3-spatial-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .archive-year:has(.index-row:hover, .index-row:focus-visible) > h2,
+    #tags > li:hover {
+      transition: transform var(--md3-spatial-fast), color var(--md3-effects-fast);
+      transform: translateY(-3px);
+    }
+
+    :is(.journal-entry-link, .index-row):hover :is(.journal-entry-arrow, .index-chevron) {
+      transform: translateX(4px);
+    }
+
+    :is(.site-icon-button, .journal-action, .md3-button, .topic-chip, .page-link):hover {
+      translate: 0 -2px;
     }
   }
 }
 
-body:not(.no-motion) :is(a, button, [role='button'], summary):active {
-  transform: scale(0.98);
-}
-
-/* Hash targets are programmatic scroll destinations, not keyboard controls. */
-:is(#post-list, [id^='heading-']):focus {
-  outline: none;
-  box-shadow: none;
+@keyframes md3-search-expand {
+  from {
+    transform: translateX(10px) scale(0.94);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body:not(.no-motion) {
-    #main-content,
-    #panel-wrapper {
-      animation: none;
-    }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 
-    :is(a, button, [role='button'], summary, .journal-entry-link, #search-results > article, .related-grid .post-preview) {
-      transition-duration: 1ms;
-    }
-
-    :is(a, button, [role='button'], summary):active {
-      transform: none;
-    }
+  .motion-ripple {
+    display: none;
   }
 }

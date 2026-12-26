@@ -17,8 +17,8 @@ export function initSidebar() {
     expanded = next;
     document.body.toggleAttribute(ATTR_DISPLAY, expanded);
     trigger.setAttribute('aria-expanded', String(expanded));
-    mask.classList.toggle('d-none', !expanded);
 
+    sidebar.inert = !expanded && !desktop.matches;
     if (expanded) {
       sidebar.setAttribute('role', 'dialog');
       sidebar.setAttribute('aria-modal', 'true');
@@ -41,7 +41,9 @@ export function initSidebar() {
   mask.addEventListener('click', () => setExpanded(false));
   desktop.addEventListener('change', ({ matches }) => {
     if (matches && expanded) setExpanded(false, false);
+    else sidebar.inert = !matches && !expanded;
   });
+  sidebar.inert = !desktop.matches;
 
   sidebar.addEventListener('keydown', (event) => {
     if (!expanded) return;

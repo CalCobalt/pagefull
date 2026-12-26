@@ -1,6 +1,15 @@
 @use '../abstracts/md3-tokens' as *;
 
 .archive-year {
+  :is(.index-list, h2) {
+    transition: opacity var(--md3-effects-default), transform var(--md3-spatial-fast);
+  }
+
+  &:has(.index-row:hover, .index-row:focus-visible) > h2 {
+    color: var(--md3-accent-text);
+    transform: translateX(4px);
+  }
+
   & + & {
     margin-top: $md3-spacing-xxl;
   }

@@ -11,9 +11,14 @@
   </div>
   {% if site.avatar and site.avatar != empty %}
     {%- capture avatar_url -%}{% include media-url.html src=site.avatar %}{%- endcapture -%}
-    <div class="journal-art" aria-hidden="true">
-      <span class="journal-orbit"></span>
-      <img src="{{ avatar_url | escape }}" width="220" height="220" alt="" fetchpriority="high">
+    <div class="journal-art-frame" aria-hidden="true">
+      <div class="journal-art">
+        <span class="journal-orbit"></span>
+        <span class="journal-orbit journal-orbit-outer"></span>
+        <img src="{{ avatar_url | escape }}" width="220" height="220" alt="" fetchpriority="high">
+        <span class="journal-spark journal-spark-primary"></span>
+        <span class="journal-spark journal-spark-secondary"></span>
+      </div>
     </div>
   {% endif %}
 </section>

@@ -73,7 +73,7 @@ layout: default
             </div>
             {% assign post_heading = "h2" %}
             {% if paginator.page == 1 %}{% assign post_heading = "h3" %}{% endif %}
-            <{{ post_heading }}>{{ post.title | escape }}</{{ post_heading }}>
+            <{{ post_heading }}><span data-journal-route-title>{{ post.title | escape }}</span></{{ post_heading }}>
             <p>{% include post-description.html max_length=128 %}</p>
           </div>
           {% if post.image %}

@@ -51,14 +51,15 @@
     padding-left: max(16px, env(safe-area-inset-left));
     border-radius: 0 m.$md3-radius-xl m.$md3-radius-xl 0;
     background: var(--md3-surface-container);
+    z-index: 1051;
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 220ms m.$md3-easing, visibility 220ms;
+    transition: transform 200ms var(--md3-motion-exit), visibility 0s linear 200ms;
 
     [sidebar-display] & {
-      z-index: 1051;
       visibility: visible;
       transform: translateX(0);
+      transition: transform var(--md3-spatial-default), visibility 0s;
     }
   }
 
@@ -152,10 +153,54 @@
 }
 
 #mask {
-  z-index: 1050 !important;
+  position: fixed;
+  z-index: 1050;
+  inset: 0;
   background: rgb(0, 0, 0, 0.45);
-  top: 0;
-  left: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  @include bp.lt(bp.get(lg)) {
+    transition: opacity var(--md3-effects-default), visibility 0s linear var(--md3-effects-default-duration);
+
+    body[sidebar-display] & {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity var(--md3-effects-default), visibility 0s;
+    }
+  }
+}
+
+@keyframes md3-drawer-item {
+  from {
+    transform: translateX(-18px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @include bp.lt(bp.get(lg)) {
+    body[sidebar-display] #sidebar .nav-item:nth-child(-n + 5):not(:focus-within) {
+      --md3-from-opacity: 0.45;
+      --md3-drawer-delay: 0ms;
+
+      animation: md3-drawer-item var(--md3-spatial-fast) var(--md3-drawer-delay) backwards,
+        md3-fade-in var(--md3-effects-fast) var(--md3-drawer-delay) backwards;
+
+      @for $i from 1 through 5 {
+        &:nth-child(#{$i}) {
+          --md3-drawer-delay: calc(var(--md3-motion-stagger) * #{$i});
+        }
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body, body[sidebar-display]) :is(#sidebar, #mask) {
+    transition: none;
+  }
 }
 
 html:has([sidebar-display]) {

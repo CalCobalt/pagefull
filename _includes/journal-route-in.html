@@ -1,0 +1,24 @@
+<!-- Ensure the shared title has been parsed before the browser takes the incoming snapshot. -->
+<link rel="expect" href="#journal-route-title" blocking="render" media="(prefers-reduced-motion: no-preference)">
+<script>
+  window.addEventListener('pagereveal', ({ viewTransition }) => {
+    viewTransition?.ready.catch(() => {});
+    const activation = window.navigation?.activation;
+    if (!viewTransition || location.hash || activation?.navigationType !== 'push' ||
+        !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+    let route;
+    try {
+      route = JSON.parse(sessionStorage.getItem('journal-title-route'));
+      sessionStorage.removeItem('journal-title-route');
+    } catch {
+      return;
+    }
+    if (route?.to !== location.href || route.from !== activation.from?.url || Date.now() - route.time > 5000) return;
+
+    const root = document.documentElement;
+    root.classList.add('journal-title-incoming');
+    const clear = () => root.classList.remove('journal-title-incoming');
+    viewTransition.finished.then(clear, clear);
+  });
+</script>

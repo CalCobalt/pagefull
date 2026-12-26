@@ -8,9 +8,6 @@ const $triggers = document.getElementsByClassName('toc-trigger');
 const $popup = document.getElementById('toc-popup');
 const $btnClose = document.getElementById('toc-popup-close');
 
-const SCROLL_LOCK = 'overflow-hidden';
-const CLOSING = 'closing';
-
 export class TocMobile {
   static #invisible = true;
   static #barHeight = 16 * 3; // 3rem
@@ -62,41 +59,22 @@ export class TocMobile {
 
   static showPopup(opener) {
     if ($popup.open) return;
+    // Native dialog focus restoration needs the trigger focused on touch Safari too.
+    opener.focus({ preventScroll: true });
     this.#opener = opener;
-    this.lockScroll(true);
     $popup.showModal();
     const activeItem = $popup.querySelector('li.is-active-li');
-    activeItem?.scrollIntoView({ block: 'center' });
+    activeItem?.scrollIntoView({ block: 'center', behavior: 'auto' });
   }
 
   static hidePopup() {
-    if (!$popup.open || $popup.hasAttribute(CLOSING)) return;
-    $popup.setAttribute(CLOSING, '');
-
-    $popup.addEventListener(
-      'animationend',
-      () => {
-        $popup.removeAttribute(CLOSING);
-        $popup.close();
-        if (this.#opener?.getClientRects().length) this.#opener.focus({ preventScroll: true });
-      },
-      { once: true }
-    );
-
-    this.lockScroll(false);
-  }
-
-  static lockScroll(enable) {
-    document.documentElement.classList.toggle(SCROLL_LOCK, enable);
-    document.body.classList.toggle(SCROLL_LOCK, enable);
+    if ($popup.open) $popup.close();
   }
 
   static clickBackdrop(event) {
-    if ($popup.hasAttribute(CLOSING)) {
-      return;
-    }
+    if (event.target !== $popup) return;
 
-    const rect = event.target.getBoundingClientRect();
+    const rect = $popup.getBoundingClientRect();
     if (
       event.clientX < rect.left ||
       event.clientX > rect.right ||
@@ -114,11 +92,18 @@ export class TocMobile {
       trigger.onclick = () => this.showPopup(trigger);
     });
 
-    $popup.onclick = (e) => this.clickBackdrop(e);
+    if (!('closedBy' in $popup)) {
+      $popup.onclick = (e) => this.clickBackdrop(e);
+    }
     $btnClose.onclick = () => this.hidePopup();
-    $popup.oncancel = (e) => {
-      e.preventDefault();
-      this.hidePopup();
+    $popup.onclose = () => {
+      if ($popup.open) return;
+
+      // On a desktop resize the opener can disappear before native focus restoration.
+      if (document.activeElement === document.body && !this.#opener?.checkVisibility?.()) {
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      }
+      this.#opener = null;
     };
   }
 

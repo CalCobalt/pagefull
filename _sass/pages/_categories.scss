@@ -45,6 +45,29 @@
   padding-inline: $md3-spacing-md;
   padding-bottom: $md3-spacing-xs;
 
+  // Only delay native content hiding when closing links can become inert immediately.
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) and (interactivity: inert) and selector(::details-content) {
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        interactivity: inert;
+        transition: block-size var(--md3-spatial-default),
+          content-visibility var(--md3-spatial-default) allow-discrete,
+          opacity var(--md3-effects-default);
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+        interactivity: auto;
+      }
+    }
+  }
+
   &[open] {
     padding-bottom: $md3-spacing-md;
   }

@@ -149,6 +149,17 @@ html:not(.search-ready) #topbar :is(#search, #search-trigger),
   display: none;
 }
 
+#mode-toggle {
+  .fa-moon,
+  .fa-sun {
+    transition: transform var(--md3-spatial-fast), opacity var(--md3-effects-fast);
+  }
+
+  &:active :is(.fa-moon, .fa-sun) {
+    transform: rotate(28deg) scale(0.82);
+  }
+}
+
 [data-mode="dark"] #mode-toggle,
 #mode-toggle[aria-pressed="true"] {
   .fa-moon {

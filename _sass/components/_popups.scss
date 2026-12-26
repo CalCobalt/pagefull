@@ -54,10 +54,7 @@
 }
 
 #toc-popup {
-  $slide-in: slide-in 0.3s ease-out;
-  $slide-out: slide-out 0.3s ease-out;
   $curtain-height: 2rem;
-  $backdrop: blur(5px);
 
   border-color: var(--toc-popup-border-color);
   border-width: 1px;
@@ -70,16 +67,6 @@
 
   @include bp.sm {
     max-width: 32rem;
-  }
-
-  &[open] {
-    -webkit-animation: $slide-in;
-    animation: $slide-in;
-  }
-
-  &[closing] {
-    -webkit-animation: $slide-out;
-    animation: $slide-out;
   }
 
   @include bp.lg {
@@ -107,7 +94,8 @@
     }
 
     &:focus-visible {
-      box-shadow: none;
+      outline: 2px solid var(--md3-accent-text);
+      outline-offset: -2px;
     }
   }
 
@@ -145,14 +133,8 @@
     font-weight: 600;
   }
 
-  &::-webkit-backdrop {
-    -webkit-backdrop-filter: $backdrop;
-    backdrop-filter: $backdrop;
-  }
-
   &::backdrop {
-    -webkit-backdrop-filter: $backdrop;
-    backdrop-filter: $backdrop;
+    background: rgba(0, 0, 0, 0.45);
   }
 
   &::after {
@@ -165,8 +147,71 @@
 
   #toc-popup-content {
     overflow: auto;
+    overscroll-behavior: contain;
     max-height: calc(100vh - 4 * v.$topbar-height);
     font-family: v.$font-family-heading;
     margin-bottom: -$curtain-height;
+  }
+}
+
+html:has(#toc-popup[open]),
+body:has(#toc-popup[open]) {
+  overflow: hidden;
+}
+
+/* Closing is native and immediate; only the paint stays in the top layer. */
+@supports (overlay: auto) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    #toc-popup {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-2rem) scale(0.97);
+      transform-origin: center top;
+      transition:
+        transform var(--md3-spatial-fast),
+        opacity var(--md3-effects-fast),
+        display var(--md3-spatial-fast-duration) allow-discrete,
+        overlay var(--md3-spatial-fast-duration) allow-discrete;
+
+      &::backdrop {
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity var(--md3-effects-fast),
+          display var(--md3-effects-fast-duration) allow-discrete,
+          overlay var(--md3-effects-fast-duration) allow-discrete;
+      }
+
+      &[open] {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+        transition:
+          transform var(--md3-spatial-default),
+          opacity var(--md3-effects-default),
+          display var(--md3-spatial-default-duration) allow-discrete,
+          overlay var(--md3-spatial-default-duration) allow-discrete;
+
+        &::backdrop {
+          opacity: 1;
+          pointer-events: auto;
+          transition:
+            opacity var(--md3-effects-default),
+            display var(--md3-effects-default-duration) allow-discrete,
+            overlay var(--md3-effects-default-duration) allow-discrete;
+        }
+      }
+    }
+
+    @starting-style {
+      #toc-popup[open] {
+        opacity: 0;
+        transform: translateY(-2rem) scale(0.97);
+      }
+
+      #toc-popup[open]::backdrop {
+        opacity: 0;
+      }
+    }
   }
 }

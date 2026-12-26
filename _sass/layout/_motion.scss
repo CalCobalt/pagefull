@@ -1,0 +1,121 @@
+@use '../abstracts/md3-tokens' as m;
+
+/* MD3 motion: entrance and state changes use only compositor-friendly properties. */
+:root {
+  --md3-motion-ease: #{m.$md3-easing};
+  --md3-motion-emphasized: #{m.$md3-easing-emphasized};
+  --md3-motion-short: 160ms;
+  --md3-motion-medium: 240ms;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(a, button, [role='button'], summary, input, select, textarea) {
+  touch-action: manipulation;
+}
+
+:is(a, button, [role='button'], summary) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A touch focus is not keyboard focus. Preserve visible focus rings for keyboard users. */
+:is(a, button, [role='button'], summary):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+@keyframes md3-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body:not(.no-motion) {
+  #main-content,
+  #panel-wrapper {
+    animation: md3-content-enter var(--md3-motion-medium) var(--md3-motion-emphasized) both;
+  }
+
+  #panel-wrapper {
+    animation-delay: 60ms;
+  }
+
+  .site-icon-button,
+  .journal-action,
+  .md3-button,
+  .topic-chip,
+  .page-link,
+  .post-direction,
+  .share-icons > :is(a, button) {
+    transition: transform var(--md3-motion-short) var(--md3-motion-emphasized),
+      background-color var(--md3-motion-short) var(--md3-motion-ease),
+      color var(--md3-motion-short) var(--md3-motion-ease),
+      box-shadow var(--md3-motion-short) var(--md3-motion-ease);
+  }
+
+  .journal-entry-link,
+  #search-results > article,
+  .related-grid .post-preview {
+    transition: transform var(--md3-motion-short) var(--md3-motion-emphasized),
+      background-color var(--md3-motion-short) var(--md3-motion-ease),
+      box-shadow var(--md3-motion-short) var(--md3-motion-ease);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body:not(.no-motion) {
+    .journal-action:hover,
+    .md3-button:hover,
+    .site-icon-button:hover,
+    .topic-chip:hover,
+    .page-link:hover,
+    .post-direction:hover,
+    .share-icons > :is(a, button):hover {
+      transform: translateY(-2px);
+    }
+
+    .journal-entry-link:hover,
+    #search-results > article:hover,
+    .related-grid .post-preview:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--md3-on-surface) 10%, transparent);
+    }
+  }
+}
+
+body:not(.no-motion) :is(a, button, [role='button'], summary):active {
+  transform: scale(0.98);
+}
+
+/* Hash targets are programmatic scroll destinations, not keyboard controls. */
+:is(#post-list, [id^='heading-']):focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.no-motion) {
+    #main-content,
+    #panel-wrapper {
+      animation: none;
+    }
+
+    :is(a, button, [role='button'], summary, .journal-entry-link, #search-results > article, .related-grid .post-preview) {
+      transition-duration: 1ms;
+    }
+
+    :is(a, button, [role='button'], summary):active {
+      transform: none;
+    }
+  }
+}
